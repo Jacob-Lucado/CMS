@@ -75,6 +75,17 @@
                 <x-navigation.dropdown-child :route="route('music.index')">
                     {{ __('Music charts') }}
                 </x-navigation.dropdown-child>
+                <x-navigation.dropdown-child :route="route('online.index')">
+                    {{ __('Who is online') }}
+                </x-navigation.dropdown-child>
+                <x-navigation.dropdown-child :route="route('status.index')">
+                    {{ __('Hotel status') }}
+                </x-navigation.dropdown-child>
+                @if (\App\Emulator\Emulator::driver() === 'plus')
+                    <x-navigation.dropdown-child :route="route('tv.index')">
+                        {{ __('TV playlist') }}
+                    </x-navigation.dropdown-child>
+                @endif
                 <x-navigation.dropdown-child :route="route('catalog.index')">
                     {{ __('Catalog') }}
                 </x-navigation.dropdown-child>
