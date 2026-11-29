@@ -56,6 +56,9 @@ class Notifier
             'post_removed' => 'Your post was removed by staff',
             'announcement' => 'Hotel announcements',
         ],
+        'Account' => [
+            'ban_appeal' => 'Answers to your ban appeal',
+        ],
     ];
 
     /** @return list<string> */

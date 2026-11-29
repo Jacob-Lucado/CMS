@@ -1,13 +1,20 @@
 <div class="relative hidden h-full w-full flex-col items-center gap-y-2 py-3! md:flex! md:flex-row! md:gap-x-8 md:gap-y-0 md:py-0!" id="mobile-menu">
     @auth
         @php($unread = auth()->user()->unreadNotificationCount())
-        <x-navigation.dropdown icon="home" route-group="user*" :badge="$unread">
+        @php($friendRequests = \App\Emulator\Emulator::driver() === 'plus' ? app(\App\Services\Community\FriendService::class)->incomingCount(auth()->user()) : 0)
+        <x-navigation.dropdown icon="home" route-group="user*" :badge="$unread + $friendRequests">
             {{ auth()->user()->username }}
 
             <x-slot:children>
                 <x-navigation.dropdown-child :route="route('me.show')">
                     {{ __('Home') }}
                 </x-navigation.dropdown-child>
+
+                @if (\App\Emulator\Emulator::driver() === 'plus')
+                    <x-navigation.dropdown-child :route="route('friends.index')" :badge="$friendRequests">
+                        {{ __('Friends') }}
+                    </x-navigation.dropdown-child>
+                @endif
 
                 <x-navigation.dropdown-child :route="route('notifications.index')" :badge="$unread">
                     {{ __('Notifications') }}
@@ -87,6 +94,9 @@
                     {{ __('Hotel status') }}
                 </x-navigation.dropdown-child>
                 @if (\App\Emulator\Emulator::driver() === 'plus')
+                    <x-navigation.dropdown-child :route="route('groups.index')">
+                        {{ __('Groups') }}
+                    </x-navigation.dropdown-child>
                     <x-navigation.dropdown-child :route="route('tv.index')">
                         {{ __('TV playlist') }}
                     </x-navigation.dropdown-child>
@@ -124,6 +134,11 @@
                 <x-navigation.dropdown-child :route="route('daily-reward.show')">
                     {{ __('Daily reward') }}
                 </x-navigation.dropdown-child>
+                @if (\App\Emulator\Emulator::driver() === 'plus')
+                    <x-navigation.dropdown-child :route="route('calendar.index')">
+                        {{ __('Calendar') }}
+                    </x-navigation.dropdown-child>
+                @endif
                 @endauth
                 <x-navigation.dropdown-child :route="route('riddle.show')">
                     {{ __('Riddle') }}

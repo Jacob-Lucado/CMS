@@ -4,7 +4,7 @@
     <div class="col-span-12 flex flex-col gap-y-3">
         <x-content.content-card icon="catalog-icon" classes="border dark:border-gray-900">
             <x-slot:title>{{ __('Catalog browser') }}</x-slot:title>
-            <x-slot:under-title>{{ __('See what is for sale in the hotel and what it costs.') }}</x-slot:under-title>
+            <x-slot:under-title>{{ __('See what is for sale in the hotel and what it costs. Furni with a Buy button goes straight to your inventory.') }}</x-slot:under-title>
 
             @if ($roots->isEmpty())
                 <p class="px-2 text-sm text-gray-500 dark:text-gray-400">{{ __('The catalog is not available right now.') }}</p>
@@ -45,6 +45,24 @@
                                                     @if ($offer->cost_points > 0){{ number_format($offer->cost_points) }} {{ $offer->points_type === 5 ? __('diamonds') : ($offer->points_type === 0 ? __('duckets') : __('points')) }}@endif
                                                 @endif
                                             </p>
+                                            @auth
+                                                @if ($offer->buyable)
+                                                    <form method="POST" action="{{ route('catalog.buy', $offer->id) }}" class="mt-2 flex w-full items-center justify-center gap-1"
+                                                          x-data="{ busy: false }" x-on:submit="busy = true">
+                                                        @csrf
+                                                        @if ($offer->maxAmount > 1)
+                                                            <select name="amount" aria-label="{{ __('How many') }}" style="width:3.6rem;padding:2px 1.4rem 2px 6px" class="rounded border-2 border-gray-300 bg-white text-xs text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
+                                                                @foreach (range(1, $offer->maxAmount) as $count)
+                                                                    <option value="{{ $count }}">{{ $count }}</option>
+                                                                @endforeach
+                                                            </select>
+                                                        @else
+                                                            <input type="hidden" name="amount" value="1">
+                                                        @endif
+                                                        <button type="submit" x-bind:disabled="busy" class="rounded border-2 border-green-700 bg-green-600 px-3 py-0.5 text-xs font-semibold text-white hover:bg-green-700 disabled:opacity-60">{{ __('Buy') }}</button>
+                                                    </form>
+                                                @endif
+                                            @endauth
                                         </div>
                                     @endforeach
                                 </div>

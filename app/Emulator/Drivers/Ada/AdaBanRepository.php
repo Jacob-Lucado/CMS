@@ -39,6 +39,18 @@ class AdaBanRepository implements BanRepository
             ->first();
     }
 
+    public function lift(User $user, ?string $ip = null): int
+    {
+        $open = fn (Builder $query): Builder => $query->where(fn (Builder $expiry) => $expiry->whereNull('expires_at')->orWhere('expires_at', '>', now()));
+        $lifted = $open(DB::table('player_bans')->where('player_id', $user->id))->update(['expires_at' => now()]);
+
+        if ($ip !== null && $ip !== '') {
+            $lifted += $open(DB::table('banned_ip_addresses')->where('ip_address', $ip))->update(['expires_at' => now()]);
+        }
+
+        return $lifted;
+    }
+
     private function toInfo(string $type, ?object $ban): ?BanInfo
     {
         if ($ban === null) {

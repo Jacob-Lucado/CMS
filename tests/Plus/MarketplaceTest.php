@@ -14,7 +14,7 @@ beforeEach(function () {
 test('plus marketplace offers and sales read from the catalog tables', function () {
     $furni = DB::table('furniture')->insertGetId(['item_name' => 'throne', 'public_name' => 'Throne', 'type' => 's', 'sprite_id' => 77]);
     $seller = User::factory()->create();
-    $row = ['item_id' => 1, 'user_id' => $seller->id, 'public_name' => 'throne', 'sprite_id' => 77, 'extra_data' => '', 'furni_id' => $furni, 'listed_at' => now()];
+    $row = ['item_id' => $furni, 'user_id' => $seller->id, 'public_name' => 'throne', 'sprite_id' => 77, 'extra_data' => '', 'furni_id' => $furni, 'listed_at' => now()];
     DB::table('catalog_marketplace_offers')->insert([[...$row, 'asking_price' => 100, 'total_price' => 101, 'state' => '1'], [...$row, 'asking_price' => 80, 'total_price' => 81, 'state' => '2']]);
     DB::table('catalog_marketplace_data')->insert(['sprite' => 77, 'sold' => 3, 'avgprice' => 90]);
 

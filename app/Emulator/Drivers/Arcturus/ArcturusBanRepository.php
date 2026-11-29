@@ -35,6 +35,14 @@ class ArcturusBanRepository implements BanRepository
         );
     }
 
+    public function lift(User $user, ?string $ip = null): int
+    {
+        return Ban::query()->where('ban_expire', '>', time())
+            ->where(fn ($query) => $query->where(fn ($account) => $account->where('user_id', $user->id)->whereIn('type', ['account', 'super']))
+                ->when($ip !== null && $ip !== '', fn ($query) => $query->orWhere(fn ($address) => $address->where('ip', $ip)->whereIn('type', ['ip', 'machine']))))
+            ->update(['ban_expire' => time()]);
+    }
+
     private function toInfo(?Ban $ban): ?BanInfo
     {
         return $ban === null

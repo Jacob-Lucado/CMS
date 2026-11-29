@@ -14,4 +14,7 @@ interface BanRepository
     public function activeIpBan(string $ip): ?BanInfo;
 
     public function activeAccountBan(User $user): ?BanInfo;
+
+    /** Ends the account's active bans, and the address's when one is given. Returns how many were lifted. */
+    public function lift(User $user, ?string $ip = null): int;
 }

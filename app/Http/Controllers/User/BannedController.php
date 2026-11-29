@@ -23,6 +23,9 @@ class BannedController extends Controller
         return view('banned', [
             'ban' => $ban,
             'pending' => $user !== null && BanAppeal::query()->where('user_id', $user->id)->where('status', 'pending')->exists(),
+            'answer' => BanAppeal::query()->where('status', '!=', 'pending')
+                ->where(fn ($query) => $user !== null ? $query->where('user_id', $user->id) : $query->where('ip_address', request()->ip()))
+                ->latest('decided_at')->first(),
         ]);
     }
 

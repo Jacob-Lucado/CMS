@@ -137,7 +137,8 @@
             </x-navigation.link>
 
             @php($unread = auth()->check() ? auth()->user()->unreadNotificationCount() : 0)
-            <x-navigation.dropdown icon="home_icon.png" :badge="$unread" :href="auth()->check() ? route('me.show') : route('welcome')" :route-group="['me.*', 'home.*', 'draw-badge', 'settings.*', 'welcome', 'register*']" child-classes="min-w-[150px] lg:left-auto lg:right-0" :uppercase="true" :responsive="true">
+            @php($friendRequests = auth()->check() && \App\Emulator\Emulator::driver() === 'plus' ? app(\App\Services\Community\FriendService::class)->incomingCount(auth()->user()) : 0)
+            <x-navigation.dropdown icon="home_icon.png" :badge="$unread + $friendRequests" :href="auth()->check() ? route('me.show') : route('welcome')" :route-group="['me.*', 'home.*', 'draw-badge', 'settings.*', 'welcome', 'register*']" child-classes="min-w-[150px] lg:left-auto lg:right-0" :uppercase="true" :responsive="true">
                 {{ __('Home') }}
 
                 <x-slot:children>
@@ -145,6 +146,12 @@
                         <x-navigation.dropdown-child :route="route('home.show', Auth::user()->username)">
                             {{ __('My Home') }}
                         </x-navigation.dropdown-child>
+
+                        @if (\App\Emulator\Emulator::driver() === 'plus')
+                            <x-navigation.dropdown-child :route="route('friends.index')" :badge="$friendRequests">
+                                {{ __('Friends') }}
+                            </x-navigation.dropdown-child>
+                        @endif
 
                         <x-navigation.dropdown-child :route="route('notifications.index')" :badge="$unread">
                             {{ __('Notifications') }}

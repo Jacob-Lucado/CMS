@@ -43,6 +43,15 @@
                                 <p class="mb-2 rounded bg-green-100 p-2 text-sm text-green-800">{{ session('status') }}</p>
                             @endif
 
+                            @if ($answer && $answer->status === 'denied' && ! $pending)
+                                <div class="mb-3 rounded border-2 border-red-300 bg-red-50 p-3 text-sm text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
+                                    <p class="font-semibold">{{ __('Your last appeal was turned down.') }}</p>
+                                    @if ($answer->reply)
+                                        <p class="mt-1 whitespace-pre-line">{{ $answer->reply }}</p>
+                                    @endif
+                                </div>
+                            @endif
+
                             @if ($pending)
                                 <p class="text-sm">{{ __('Your appeal is with the team. We will get back to you.') }}</p>
                             @else

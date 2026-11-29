@@ -6,11 +6,15 @@ use App\Http\Controllers\Badge\BadgeController;
 use App\Http\Controllers\Badge\BadgeGalleryController;
 use App\Http\Controllers\Client\AirClientController;
 use App\Http\Controllers\Client\ClientController;
+use App\Http\Controllers\Community\CalendarController;
 use App\Http\Controllers\Community\CatalogBrowserController;
+use App\Http\Controllers\Community\CatalogPurchaseController;
 use App\Http\Controllers\Community\ChangelogController;
 use App\Http\Controllers\Community\DailyRewardController;
 use App\Http\Controllers\Community\EventsController;
+use App\Http\Controllers\Community\FriendsController;
 use App\Http\Controllers\Community\FurniBrowserController;
+use App\Http\Controllers\Community\GroupsController;
 use App\Http\Controllers\Community\HallOfFameController;
 use App\Http\Controllers\Community\HotelStatusController;
 use App\Http\Controllers\Community\HubController;
@@ -269,6 +273,27 @@ Route::middleware(['maintenance', 'check.ban', 'force.staff.2fa'])->group(functi
         Route::get('/events', EventsController::class)->name('events.index');
         Route::get('/online', OnlinePlayersController::class)->name('online.index');
         Route::get('/status', HotelStatusController::class)->name('status.index');
+        Route::middleware('auth')->group(function () {
+            Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
+            Route::post('/calendar/{day}', [CalendarController::class, 'open'])->whereNumber('day')->middleware('throttle:10,1')->name('calendar.open');
+        });
+        Route::prefix('groups')->as('groups.')->controller(GroupsController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{group}', 'show')->whereNumber('group')->name('show');
+            Route::get('/{group}/threads/{thread}', 'thread')->whereNumber(['group', 'thread'])->name('thread');
+            Route::middleware('auth')->group(function () {
+                Route::post('/{group}/threads', 'storeThread')->whereNumber('group')->middleware('throttle:10,1')->name('threads.store');
+                Route::post('/{group}/threads/{thread}', 'reply')->whereNumber(['group', 'thread'])->middleware('throttle:10,1')->name('threads.reply');
+                Route::post('/{group}/threads/{thread}/moderate', 'moderate')->whereNumber(['group', 'thread'])->middleware('throttle:30,1')->name('threads.moderate');
+            });
+        });
+        Route::middleware('auth')->prefix('friends')->as('friends.')->controller(FriendsController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->middleware('throttle:20,1')->name('store');
+            Route::post('/{user}/accept', 'accept')->whereNumber('user')->middleware('throttle:30,1')->name('accept');
+            Route::post('/{user}/decline', 'decline')->whereNumber('user')->middleware('throttle:30,1')->name('decline');
+            Route::delete('/{user}', 'destroy')->whereNumber('user')->middleware('throttle:30,1')->name('destroy');
+        });
         Route::get('/tv', [TvPlaylistController::class, 'index'])->name('tv.index');
         Route::post('/tv', [TvPlaylistController::class, 'store'])->middleware(['auth', 'throttle:5,60'])->name('tv.store');
         Route::delete('/tv/{entry}', [TvPlaylistController::class, 'destroy'])->whereNumber('entry')->middleware('auth')->name('tv.destroy');
@@ -288,6 +313,7 @@ Route::middleware(['maintenance', 'check.ban', 'force.staff.2fa'])->group(functi
         Route::post('/client-hub/poll', [HubController::class, 'vote'])->middleware(['auth', 'throttle:10,1'])->name('client-hub.poll');
         Route::get('/client-hub/values', [HubController::class, 'values'])->middleware(['auth', 'throttle:60,1'])->name('client-hub.values');
         Route::get('/catalog', CatalogBrowserController::class)->name('catalog.index');
+        Route::post('/catalog/offers/{offer}/buy', CatalogPurchaseController::class)->whereNumber('offer')->middleware(['auth', 'throttle:20,1'])->name('catalog.buy');
         Route::get('/daily-reward', [DailyRewardController::class, 'show'])->middleware('auth')->name('daily-reward.show');
         Route::post('/daily-reward', [DailyRewardController::class, 'claim'])->middleware(['auth', 'throttle:10,1'])->name('daily-reward.claim');
         Route::post('/events/{event}/going', [EventsController::class, 'toggle'])->middleware('auth')->name('events.going');
