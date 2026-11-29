@@ -59,7 +59,7 @@
             <header class="hr-bar"><b>{{ __('Playlist') }}</b></header>
             <div class="hr-pane hr-sidepane">
             <div class="hr-shout">
-                <b>{{ __('Shout-outs') }}</b>
+                <b>{{ __('Shout-outs') }} <small class="hr-muted" style="text-transform:none;letter-spacing:0;font-weight:400">{{ __(':cost credits each', ['cost' => \App\Http\Controllers\RadioController::SHOUTOUT_COST]) }}</small></b>
                 <form class="hr-shoutform" x-on:submit.prevent="sendShout()">
                     <input class="hr-input" type="text" x-model="shout" maxlength="140" placeholder="{{ __('Say hi to the other listeners') }}" aria-label="{{ __('Shout-out') }}">
                     <button type="submit" class="hr-btn hr-primary" :disabled="shoutBusy || !shout.trim()">{{ __('Send') }}</button>

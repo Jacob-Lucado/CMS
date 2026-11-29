@@ -1,6 +1,8 @@
 <?php
 
+use App\Emulator\Contracts\CurrencyRepository;
 use App\Emulator\Contracts\RankRepository;
+use App\Enums\CurrencyTypes;
 use App\Filament\Resources\Hotel\Radio\Pages\ManageRadioEntries;
 use App\Models\Radio\RadioEntry;
 use App\Models\Radio\RadioShoutout;
@@ -181,12 +183,25 @@ test('housekeeping sets the DJ roles and reviews suggestions', function () {
         ->and($entry->fresh()->status)->toBe(RadioEntry::APPROVED);
 });
 
+test('a shout-out is turned down when the player cannot pay for it', function () {
+    $player = User::factory()->create(['rank' => 1]);
+    $credits = app(CurrencyRepository::class);
+    $credits->deduct($player, CurrencyTypes::Credits, $credits->balance($player, CurrencyTypes::Credits) - 49);
+
+    listener($player)->postJson('/radio/shoutouts', ['message' => 'Hi'])->assertUnprocessable();
+
+    expect(RadioShoutout::query()->count())->toBe(0);
+});
+
 test('a player can send a shout-out, one a minute, and only the sender or a DJ can remove it', function () {
     $player = User::factory()->create(['rank' => 1]);
     $other = User::factory()->create(['rank' => 1]);
     $dj = User::factory()->create(['rank' => topRank()]);
+    $credits = app(CurrencyRepository::class);
+    $before = $credits->balance($player, CurrencyTypes::Credits);
 
     listener($player)->postJson('/radio/shoutouts', ['message' => "  Hello \n   everyone  "])->assertOk();
+    expect($credits->balance($player->fresh(), CurrencyTypes::Credits))->toBe($before - 50);
     $this->postJson('/radio/shoutouts', ['message' => 'again'])->assertUnprocessable();
     $shoutout = RadioShoutout::query()->sole();
 
