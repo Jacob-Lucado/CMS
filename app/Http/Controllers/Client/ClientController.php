@@ -12,29 +12,27 @@ class ClientController extends Controller
 {
     /**
      * Serve a game client. The route supplies which one via a default for the
-     * "client" parameter (client.nitro, client.flash or client.air).
+     * "client" parameter (client.nitro or client.flash).
      */
     public function __invoke(Request $request, string $client): View
     {
         $user = AuthenticatedUser::from($request);
 
-        if ($client === 'air') {
-            abort_unless(config('habbo.client.air_enabled'), 404);
+        $launcher = app(ClientLaunchService::class);
+        $ipAddress = $request->ip() ?: 'unknown';
 
-            $link = app(ClientLaunchService::class);
-
-            return view('client.air', ['url' => $link->airLink($link->ticket($user, $request->ip() ?: 'unknown'))]);
+        if ($client === 'flash') {
+            return view('client.flash', ['sso' => $launcher->ticket($user, $ipAddress)]);
         }
 
-        $view = match ($client) {
-            'flash' => 'client.flash',
-            default => 'client.nitro',
-        };
+        $launch = $launcher->nitro($user, $ipAddress);
+        abort_if($launch === null, 503, 'The game client is not configured correctly.');
 
         $room = (string) $request->query('room', '');
 
-        return view($view, [
-            'sso' => app(ClientLaunchService::class)->ticket($user, $request->ip() ?: 'unknown'),
+        return view('client.nitro', [
+            'sso' => $launch['sso'],
+            'nitroUrl' => $launch['url'],
             'room' => ctype_digit($room) && (int) $room > 0 ? (int) $room : null,
         ]);
     }

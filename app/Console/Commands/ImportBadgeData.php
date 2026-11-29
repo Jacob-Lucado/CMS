@@ -3,7 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\WebsiteBadge;
-use App\Services\SettingsService;
+use App\Support\WebsiteSettingRules;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -22,21 +22,9 @@ class ImportBadgeData extends Command
 
     private const BADGE_PREFIX = 'badge_desc_';
 
-    public function __construct(
-        private readonly SettingsService $settingsService,
-    ) {
-        parent::__construct();
-    }
-
     public function handle(): int
     {
-        $jsonPath = $this->settingsService->getOrDefault('nitro_external_texts_file');
-
-        if (! is_string($jsonPath)) {
-            $this->validateJsonFile(null);
-
-            return self::FAILURE;
-        }
+        $jsonPath = WebsiteSettingRules::hotelPath('nitro_external_texts_file');
 
         if (! $this->validateJsonFile($jsonPath)) {
             return self::FAILURE;
@@ -61,10 +49,11 @@ class ImportBadgeData extends Command
         return str_replace('Habbo', 'Lucado', $text);
     }
 
+    /** @phpstan-assert-if-true string $jsonPath */
     private function validateJsonFile(?string $jsonPath): bool
     {
         if (empty($jsonPath)) {
-            $this->error('The JSON file path is not configured in the website settings.');
+            $this->error('The nitro_external_texts_file setting is empty or outside HOTEL_FILE_ROOTS. See the log for details.');
 
             return false;
         }
@@ -127,6 +116,7 @@ class ImportBadgeData extends Command
      * Badges that exist in the game (definitions table or image files) but have no text yet.
      *
      * @param  Collection<int, string>  $known
+     *
      * @return Collection<int, array{badge_key: string, badge_name: string, badge_description: string}>
      */
     private function undocumentedBadges(Collection $known): Collection
@@ -137,7 +127,7 @@ class ImportBadgeData extends Command
             $codes = $codes->merge(DB::table('badge_definitions')->pluck('code'));
         }
 
-        $directory = $this->settingsService->getOrDefault('badge_path_filesystem');
+        $directory = WebsiteSettingRules::hotelPath('badge_path_filesystem');
         if (is_string($directory) && is_dir($directory)) {
             $codes = $codes->merge(array_map(fn (string $file) => basename($file, '.gif'), glob(rtrim($directory, '/') . '/*.gif') ?: []));
         }

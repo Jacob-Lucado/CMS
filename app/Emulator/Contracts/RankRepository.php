@@ -32,6 +32,9 @@ interface RankRepository
     /** @return array<int|string, string> */
     public function optionsBelow(int $rank): array;
 
+    /** The lowest rank the emulator itself flags as staff, or null when it has no such flag. */
+    public function lowestStaffRank(): ?int;
+
     /**
      * Every rank or role a player can hold, keyed the way holdsAny() expects.
      *

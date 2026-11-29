@@ -49,6 +49,11 @@ class AdaRankRepository implements RankRepository
         return in_array((int) $user->rank, array_map('intval', $keys), true);
     }
 
+    public function lowestStaffRank(): ?int
+    {
+        return null;
+    }
+
     public function forDisplay(Builder|Relation $query): Builder|Relation
     {
         return $query->select(['id', 'name']);
