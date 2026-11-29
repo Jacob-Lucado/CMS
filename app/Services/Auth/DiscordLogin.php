@@ -22,13 +22,19 @@ class DiscordLogin
         return filled(config('services.discord.client_id')) && filled(config('services.discord.client_secret'));
     }
 
+    /** Adding players to the support server needs the bot's token and the server's id. */
+    public function joinsServer(): bool
+    {
+        return filled(config('services.discord.bot_token')) && filled(config('services.discord.guild_id'));
+    }
+
     public function authorizeUrl(string $state): string
     {
         return self::AUTHORIZE_URL . '?' . http_build_query([
             'client_id' => config('services.discord.client_id'),
             'redirect_uri' => $this->redirectUri(),
             'response_type' => 'code',
-            'scope' => 'identify email',
+            'scope' => $this->joinsServer() ? 'identify email guilds.join' : 'identify email',
             'state' => $state,
             'prompt' => 'none',
         ]);
@@ -65,6 +71,10 @@ class DiscordLogin
             throw new DiscordLoginException('Discord did not send a profile.');
         }
 
+        if ($this->joinsServer()) {
+            $this->joinServer($id, $token->json('access_token'));
+        }
+
         $name = $profile->json('global_name') ?: $profile->json('username');
         $email = $profile->json('verified') === true ? $profile->json('email') : null;
 
@@ -74,6 +84,21 @@ class DiscordLogin
             'avatar' => is_string($profile->json('avatar')) ? mb_substr($profile->json('avatar'), 0, 64) : null,
             'email' => is_string($email) ? $email : null,
         ];
+    }
+
+    /** Puts the player in the support server. Discord answers 204 when they are already in it. */
+    private function joinServer(string $discordId, string $accessToken): void
+    {
+        try {
+            Http::withHeaders(['Authorization' => 'Bot ' . config('services.discord.bot_token')])
+                ->acceptJson()
+                ->timeout(10)
+                ->put(sprintf('https://discord.com/api/guilds/%s/members/%s', config('services.discord.guild_id'), $discordId), [
+                    'access_token' => $accessToken,
+                ]);
+        } catch (ConnectionException) {
+            // Signing in still works when the server cannot be reached.
+        }
     }
 
     public function redirectUri(): string
