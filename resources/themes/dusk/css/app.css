@@ -348,3 +348,7 @@ html.dark .badge-drawer-button {
         opacity: .1;
     }
 }
+
+.leaderboards-icon {
+    background: #f9d83e url("/public/assets/images/leaderboards/trophy-gold.png") no-repeat center;
+}

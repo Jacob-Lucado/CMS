@@ -287,3 +287,6 @@ html.dark .swiper-pagination-bullet:not(.swiper-pagination-bullet-active) {
 .cursor-grab:active {
     cursor: grabbing !important;
 }
+.leaderboards-icon {
+    background: #f9d83e url("/public/assets/images/leaderboards/trophy-gold.png") no-repeat center;
+}
