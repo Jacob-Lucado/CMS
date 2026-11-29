@@ -2,9 +2,10 @@
 
 namespace App\Actions\Badge;
 
-use App\Emulator\Contracts\CurrencyRepository;
+use App\Actions\ChargeCurrency;
 use App\Enums\CurrencyTypes;
 use App\Exceptions\BadgePurchaseException;
+use App\Exceptions\NotEnoughCurrencyException;
 use App\Models\User;
 use App\Models\WebsiteDrawBadge;
 use App\Rules\ValidGifBadge;
@@ -21,7 +22,7 @@ use Throwable;
 class CreateDrawnBadge
 {
     public function __construct(
-        private readonly CurrencyRepository $currencies,
+        private readonly ChargeCurrency $charge,
         private readonly SettingsService $settings,
         private readonly BadgeImageNormalizer $normalizer,
     ) {}
@@ -36,17 +37,15 @@ class CreateDrawnBadge
         $path = $this->storeImage($user, ValidGifBadge::decode($data['badge_data']));
 
         try {
-            return DB::transaction(function () use ($user, $data, $path): WebsiteDrawBadge {
-                $cost = (int) $this->settings->getOrDefault('drawbadge_currency_value', 150);
-                $currencyType = (string) $this->settings->getOrDefault('drawbadge_currency_type', 'credits');
-                $currency = CurrencyTypes::fromCurrencyName($currencyType);
+            $cost = (int) $this->settings->getOrDefault('drawbadge_currency_value', 150);
+            $currencyType = (string) $this->settings->getOrDefault('drawbadge_currency_type', 'credits');
+            $currency = CurrencyTypes::fromCurrencyName($currencyType) ?? throw BadgePurchaseException::insufficientFunds($currencyType);
 
-                if ($currency === null || ! $this->currencies->deduct($user, $currency, $cost)) {
-                    throw BadgePurchaseException::insufficientFunds($currencyType);
-                }
-
-                return $this->persist($user, $data, $path);
-            });
+            try {
+                return $this->charge->run($user, $currency, $cost, fn (): WebsiteDrawBadge => DB::transaction(fn (): WebsiteDrawBadge => $this->persist($user, $data, $path)));
+            } catch (NotEnoughCurrencyException) {
+                throw BadgePurchaseException::insufficientFunds($currencyType);
+            }
         } catch (Throwable $exception) {
             // The charge or record rolled back; do not leave the file behind.
             $this->deleteStoredFile($path);

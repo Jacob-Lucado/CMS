@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Emulator\Contracts\CurrencyRepository;
+use App\Actions\ChargeCurrency;
 use App\Enums\CurrencyTypes;
+use App\Exceptions\NotEnoughCurrencyException;
 use App\Models\Radio\RadioEntry;
 use App\Models\Radio\RadioShoutout;
 use App\Models\User;
@@ -111,7 +112,7 @@ class RadioController extends Controller
         return response()->json(['ok' => true]);
     }
 
-    public function shoutout(Request $request, CurrencyRepository $currencies): JsonResponse
+    public function shoutout(Request $request, ChargeCurrency $charge): JsonResponse
     {
         $user = $this->user($request);
         $message = trim(preg_replace('/\s+/u', ' ', $request->validate(['message' => ['required', 'string', 'max:140']])['message']));
@@ -124,16 +125,10 @@ class RadioController extends Controller
             throw ValidationException::withMessages(['message' => __('Easy there. You can send one shout-out a minute.')]);
         }
 
-        if (! $currencies->deduct($user, CurrencyTypes::Credits, self::SHOUTOUT_COST)) {
-            throw ValidationException::withMessages(['message' => __('A shout-out costs :cost credits and you do not have enough.', ['cost' => self::SHOUTOUT_COST])]);
-        }
-
         try {
-            RadioShoutout::query()->create(['user_id' => $user->id, 'message' => $message]);
-        } catch (\Throwable $e) {
-            $currencies->give($user, CurrencyTypes::Credits, self::SHOUTOUT_COST);
-
-            throw $e;
+            $charge->run($user, CurrencyTypes::Credits, self::SHOUTOUT_COST, fn () => RadioShoutout::query()->create(['user_id' => $user->id, 'message' => $message]));
+        } catch (NotEnoughCurrencyException) {
+            throw ValidationException::withMessages(['message' => __('A shout-out costs :cost credits and you do not have enough.', ['cost' => self::SHOUTOUT_COST])]);
         }
 
         return response()->json(['ok' => true]);
