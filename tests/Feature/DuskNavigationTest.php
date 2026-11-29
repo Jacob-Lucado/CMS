@@ -118,6 +118,7 @@ test('Dusk renders personal destinations and one CSRF protected logout form when
         'Store' => route('shop.index'),
         'Home' => route('me.show'),
         'My Home' => route('home.show', $user->username),
+        'Notifications' => route('notifications.index'),
         'Badge Drawer' => route('draw-badge'),
         'Account settings' => route('settings.account.show'),
     ]);

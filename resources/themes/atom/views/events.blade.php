@@ -2,7 +2,7 @@
     @push('title', __('Events'))
 
     <div class="col-span-12 flex flex-col gap-y-3">
-        <x-content.content-card icon="hotel-icon" classes="border dark:border-gray-900">
+        <x-content.content-card :manage="\App\Filament\Resources\Website\WebsiteEvents\WebsiteEventResource::getUrl(panel: 'housekeeping')" icon="hotel-icon" classes="border dark:border-gray-900">
             <x-slot:title>{{ __('Events') }}</x-slot:title>
             <x-slot:under-title>{{ __('What the team has planned in the hotel.') }}</x-slot:under-title>
 

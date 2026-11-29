@@ -136,13 +136,18 @@
                 {{ __('Store') }}
             </x-navigation.link>
 
-            <x-navigation.dropdown icon="home_icon.png" :href="auth()->check() ? route('me.show') : route('welcome')" :route-group="['me.*', 'home.*', 'draw-badge', 'settings.*', 'welcome', 'register*']" child-classes="min-w-[150px] lg:left-auto lg:right-0" :uppercase="true" :responsive="true">
+            @php($unread = auth()->check() ? auth()->user()->unreadNotificationCount() : 0)
+            <x-navigation.dropdown icon="home_icon.png" :badge="$unread" :href="auth()->check() ? route('me.show') : route('welcome')" :route-group="['me.*', 'home.*', 'draw-badge', 'settings.*', 'welcome', 'register*']" child-classes="min-w-[150px] lg:left-auto lg:right-0" :uppercase="true" :responsive="true">
                 {{ __('Home') }}
 
                 <x-slot:children>
                     @auth
                         <x-navigation.dropdown-child :route="route('home.show', Auth::user()->username)">
                             {{ __('My Home') }}
+                        </x-navigation.dropdown-child>
+
+                        <x-navigation.dropdown-child :route="route('notifications.index')" :badge="$unread">
+                            {{ __('Notifications') }}
                         </x-navigation.dropdown-child>
 
                         <x-navigation.dropdown-child :route="route('draw-badge')">

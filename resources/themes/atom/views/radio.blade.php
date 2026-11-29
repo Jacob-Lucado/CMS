@@ -204,6 +204,23 @@
             .hr-x, .hr-ok { background: var(--paper-2); border: 2px solid var(--edge); color: var(--ink); cursor: pointer; padding: 1px 6px; border-radius: 3px; font-size: 12px; font-weight: 700; box-shadow: inset 0 -2px 0 #b9b4a3; }
             .hr-x:hover { background: var(--red); color: #fff; box-shadow: inset 0 -2px 0 var(--red-d); }
             .hr-ok:hover { background: var(--green); color: #fff; box-shadow: inset 0 -2px 0 var(--green-d); }
+            html.dark .hr { --ink: #e3edf5; --frame: #223344; --edge: #0b131a; --paper: #1b2a38; --paper-2: #243546; --soft: #34495c; --blue: #2f86b8; --blue-d: #1d5f86; }
+            html.dark .hr-win { box-shadow: inset 0 0 0 2px #2c4358, 3px 3px 0 rgba(0, 0, 0, .35); }
+            html.dark .hr-pane { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .06); }
+            html.dark .hr-btn { box-shadow: inset 0 -3px 0 #162330, inset 0 2px 0 rgba(255, 255, 255, .08); }
+            html.dark .hr-btn:hover { background: #2e4357; }
+            html.dark .hr-primary { background: var(--green); }
+            html.dark .hr-primary:hover { background: #7bd13c; }
+            html.dark .hr-blue:hover, html.dark .hr-btn.on:hover { background: #3a95c9; }
+            html.dark .hr-input { background: #0f1a24; box-shadow: inset 0 2px 0 rgba(0, 0, 0, .35); }
+            html.dark .hr-input::placeholder, html.dark .hr-muted, html.dark .hr-note { color: #8fa3b3; }
+            html.dark .hr-msg { color: #6fd58c; } html.dark .hr-msg.bad { color: #ff8a7d; }
+            html.dark .hr-tabs button:hover { background: #2c4155; }
+            html.dark .hr-list { box-shadow: inset 0 2px 0 rgba(0, 0, 0, .3); }
+            html.dark .hr-item:nth-child(even) { background: #1f3040; }
+            html.dark .hr-item:hover { background: #2a4258; }
+            html.dark .hr-item.on { background: #25506d; }
+            html.dark .hr-x, html.dark .hr-ok { box-shadow: inset 0 -2px 0 #162330; }
             @media (max-width: 820px) { .hr { grid-template-columns: 1fr; } .hr-sidepane { max-height: none; } .hr-lcd { flex-wrap: wrap; } .hr-eq { width: 100%; height: 40px; } }
             @media (prefers-reduced-motion: reduce) { .hr-lcd.live .hr-eq i, .hr-lamp.lit i { animation: none; } }
         </style>

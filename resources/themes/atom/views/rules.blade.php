@@ -8,7 +8,7 @@
 
         <div class="flex flex-col gap-y-6">
             @foreach ($categories as $category)
-                <x-content.content-card icon="{{ $category->badge }}" classes="border dark:border-gray-900">
+                <x-content.content-card :manage="\App\Filament\Resources\Website\WebsiteRules\WebsiteRuleResource::getUrl(panel: 'housekeeping')" icon="{{ $category->badge }}" classes="border dark:border-gray-900">
                     <x-slot:title>
                         {{ $category->name }}
                     </x-slot:title>

@@ -1,4 +1,4 @@
-@props(['icon', 'routeGroup' => [], 'classes' => '', 'childClasses' => 'min-w-[150px]', 'uppercase' => false, 'showChevron' => false, 'flexCol' => true, 'responsive' => false, 'href' => null])
+@props(['icon', 'routeGroup' => [], 'classes' => '', 'childClasses' => 'min-w-[150px]', 'uppercase' => false, 'showChevron' => false, 'flexCol' => true, 'responsive' => false, 'href' => null, 'badge' => 0])
 
 <div
     x-data="{
@@ -112,6 +112,9 @@
         @endif
 
         {{ $slot }}
+        @if ($badge > 0)
+            <span class="ml-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold leading-[18px] text-white">{{ $badge > 99 ? '99+' : $badge }}</span>
+        @endif
 
         @if(($showChevron || $responsive) && !$href)
             <x-navigation.chevron :classes="$responsive && !$showChevron ? 'lg:hidden' : ''" />

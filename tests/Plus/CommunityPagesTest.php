@@ -1,6 +1,7 @@
 <?php
 
 use App\Filament\Resources\Hotel\TvPlaylist\Pages\ManageTvPlaylist;
+use App\Models\Social\WebsiteNotification;
 use App\Models\TvPlaylistEntry;
 use App\Models\User;
 use Filament\Actions\DeleteAction;
@@ -75,4 +76,27 @@ test('staff take a video off the playlist', function () {
     Livewire::test(ManageTvPlaylist::class)->callTableAction(DeleteAction::class, $entry);
 
     expect(TvPlaylistEntry::query()->count())->toBe(0);
+});
+
+test('the admin sees edit and delete controls, other players do not', function () {
+    grantHousekeepingPermission('can_access_housekeeping', 7);
+    $entry = TvPlaylistEntry::query()->create(['youtube_id' => 'dQw4w9WgXcQ', 'title' => 'Some video', 'description' => '', 'enabled' => true]);
+
+    $this->actingAs(User::factory()->create())->get(route('tv.index'))->assertOk()->assertDontSee('Delete');
+    $this->actingAs(User::factory()->create())->delete(route('tv.destroy', $entry->id));
+    expect(TvPlaylistEntry::query()->count())->toBe(1);
+
+    $admin = User::factory()->create(['rank' => 7]);
+    expect($admin->isHotelAdmin())->toBeTrue();
+    $this->actingAs($admin)->get(route('tv.index'))->assertOk()->assertSee('Delete')->assertSee('housekeeping/hotel/tv-playlist', false);
+    $this->actingAs($admin)->delete(route('tv.destroy', $entry->id))->assertRedirect();
+
+    expect(TvPlaylistEntry::query()->count())->toBe(0);
+});
+
+test('notifications sit in the profile menu with the unread count', function () {
+    $player = User::factory()->create();
+    WebsiteNotification::query()->forceCreate(['user_id' => $player->id, 'type' => 'badge', 'message' => 'Hello', 'url' => '/', 'created_at' => now()]);
+
+    $this->actingAs($player)->get(route('tv.index'))->assertOk()->assertSee('Notifications')->assertSee('>1<', false);
 });

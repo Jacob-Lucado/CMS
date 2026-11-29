@@ -2,7 +2,7 @@
     @push('title', __('TV playlist'))
 
     <div class="col-span-12 flex flex-col gap-y-3">
-        <x-content.content-card icon="hotel-icon" classes="border dark:border-gray-900">
+        <x-content.content-card :manage="\App\Filament\Resources\Hotel\TvPlaylist\TvPlaylistResource::getUrl(panel: 'housekeeping')" icon="hotel-icon" classes="border dark:border-gray-900">
             <x-slot:title>{{ __('TV playlist') }}</x-slot:title>
             <x-slot:under-title>{{ __('The videos players can pick on a Video Screen in the hotel.') }}</x-slot:under-title>
 
@@ -28,14 +28,23 @@
             @else
                 <div style="display:grid;gap:.75rem;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))" class="px-2">
                     @foreach ($entries as $entry)
-                        <a href="https://www.youtube.com/watch?v={{ $entry->youtube_id }}" target="_blank" rel="noopener"
-                           class="block overflow-hidden rounded bg-gray-100 transition hover:ring-2 hover:ring-[#eeb425] dark:bg-gray-700">
-                            <img src="{{ $entry->thumbnail() }}" alt="" loading="lazy" class="h-36 w-full object-cover">
-                            <span class="block p-3">
-                                <span class="block truncate text-sm font-semibold dark:text-gray-100">{{ $entry->title }}</span>
-                                <span class="block truncate text-xs text-gray-500 dark:text-gray-400">{{ $entry->description }}</span>
-                            </span>
-                        </a>
+                        <div class="relative">
+                            <a href="https://www.youtube.com/watch?v={{ $entry->youtube_id }}" target="_blank" rel="noopener"
+                               class="block overflow-hidden rounded bg-gray-100 transition hover:ring-2 hover:ring-[#eeb425] dark:bg-gray-700">
+                                <img src="{{ $entry->thumbnail() }}" alt="" loading="lazy" class="h-36 w-full object-cover">
+                                <span class="block p-3">
+                                    <span class="block truncate text-sm font-semibold dark:text-gray-100">{{ $entry->title }}</span>
+                                    <span class="block truncate text-xs text-gray-500 dark:text-gray-400">{{ $entry->description }}</span>
+                                </span>
+                            </a>
+                            @if (auth()->user()?->isHotelAdmin())
+                                <form method="POST" action="{{ route('tv.destroy', $entry->id) }}" class="absolute right-2 top-2" onsubmit="return confirm('{{ __('Remove this video from the playlist?') }}')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="rounded bg-red-600 px-2 py-1 text-xs font-semibold text-white hover:bg-red-700">{{ __('Delete') }}</button>
+                                </form>
+                            @endif
+                        </div>
                     @endforeach
                 </div>
 

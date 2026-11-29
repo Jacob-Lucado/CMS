@@ -53,6 +53,16 @@ class TvPlaylistController extends Controller
         return back()->with('success', __('Added to the playlist. It shows up on the Video Screens right away.'));
     }
 
+    public function destroy(Request $request, int $entry): RedirectResponse
+    {
+        $this->ensureAvailable();
+        abort_unless($request->user()?->isHotelAdmin(), 403);
+
+        TvPlaylistEntry::query()->whereKey($entry)->delete();
+
+        return back()->with('success', __('Removed from the playlist.'));
+    }
+
     private function ensureAvailable(): void
     {
         abort_unless(Emulator::driver() === 'plus' && Schema::hasTable('items_youtube'), 404);

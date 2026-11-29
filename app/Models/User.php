@@ -23,6 +23,7 @@ use App\Models\Miscellaneous\WebsiteBetaCode;
 use App\Models\Shop\WebsitePaypalTransaction;
 use App\Models\Shop\WebsiteSquarePayment;
 use App\Models\Shop\WebsiteUsedShopVoucher;
+use App\Models\Social\WebsiteNotification;
 use App\Models\User\Ban;
 use App\Models\User\ClaimedReferralLog;
 use App\Models\User\Referral;
@@ -36,6 +37,7 @@ use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Query\Builder;
@@ -475,6 +477,18 @@ class User extends Authenticatable implements FilamentUser, HasName
         return $this->username ?? 'Guest';
     }
 
+    public function unreadNotificationCount(): int
+    {
+        return WebsiteNotification::query()->where('user_id', $this->id)->whereNull('read_at')->count();
+    }
+
+    /** The top rank the emulator defines: the admin made when the hotel was first set up. */
+    public function isHotelAdmin(): bool
+    {
+        return (int) $this->rank >= app(RankRepository::class)->highestRank()
+            && app(HousekeepingPermissionsService::class)->allows($this, 'can_access_housekeeping');
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return app(HousekeepingPermissionsService::class)->allows($this, 'can_access_housekeeping');
@@ -499,8 +513,8 @@ class User extends Authenticatable implements FilamentUser, HasName
             ->exists();
     }
 
-    /** @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<WebsiteEvent, $this> */
-    public function eventsGoing(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    /** @return BelongsToMany<WebsiteEvent, $this> */
+    public function eventsGoing(): BelongsToMany
     {
         return $this->belongsToMany(WebsiteEvent::class, 'website_event_attendees', 'user_id', 'website_event_id')->withTimestamps();
     }

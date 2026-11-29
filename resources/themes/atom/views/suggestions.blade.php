@@ -2,7 +2,7 @@
     @push('title', __('Suggestion box'))
 
     <div class="col-span-12 flex flex-col gap-y-3">
-        <x-content.content-card icon="leaderboards-icon" classes="border dark:border-gray-900">
+        <x-content.content-card :manage="\App\Filament\Resources\Website\Suggestions\SuggestionResource::getUrl(panel: 'housekeeping')" icon="leaderboards-icon" classes="border dark:border-gray-900">
             <x-slot:title>{{ __('Suggestion box') }}</x-slot:title>
             <x-slot:under-title>{{ __('Share an idea and vote for the ones you like.') }}</x-slot:under-title>
 

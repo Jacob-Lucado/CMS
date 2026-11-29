@@ -13,6 +13,7 @@ class WebsiteArticleCommentPolicy
     public function delete(User $user, WebsiteArticleComment $comment): bool
     {
         return $comment->user_id === $user->id
+            || $user->isHotelAdmin()
             || $this->permissions->allows($user, 'delete_article_comments');
     }
 }

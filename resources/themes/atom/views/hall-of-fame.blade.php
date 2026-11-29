@@ -2,7 +2,7 @@
     @push('title', __('Hall of fame'))
 
     <div class="col-span-12 flex flex-col gap-y-3">
-        <x-content.content-card icon="leaderboards-icon" classes="border dark:border-gray-900">
+        <x-content.content-card :manage="\App\Filament\Resources\Website\HallOfFameEntries\HallOfFameEntryResource::getUrl(panel: 'housekeeping')" icon="leaderboards-icon" classes="border dark:border-gray-900">
             <x-slot:title>{{ __('Hall of fame') }}</x-slot:title>
             <x-slot:under-title>{{ __('Players the team wants to thank.') }}</x-slot:under-title>
 

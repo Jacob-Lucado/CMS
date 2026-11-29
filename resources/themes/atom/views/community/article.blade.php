@@ -37,7 +37,7 @@
             </div>
         </div>
 
-        <x-content.content-card icon="article-icon" classes="border dark:bg-gray-800 dark:border-gray-900">
+        <x-content.content-card :manage="\App\Filament\Resources\Atom\Articles\ArticleResource::getUrl('edit', ['record' => $article], panel: 'housekeeping')" icon="article-icon" classes="border dark:bg-gray-800 dark:border-gray-900">
             <x-slot:title>
                 {{ __('Other articles') }}
             </x-slot:title>

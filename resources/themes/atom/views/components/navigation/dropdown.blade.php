@@ -1,4 +1,4 @@
-@props(['icon', 'routeGroup' => '', 'classes' => '', 'childClasses' => 'min-w-[150px]', 'uppercase' => false])
+@props(['icon', 'routeGroup' => '', 'classes' => '', 'childClasses' => 'min-w-[150px]', 'uppercase' => false, 'badge' => 0])
 
 <div
     x-data="{
@@ -45,6 +45,9 @@
             <i class="hidden navigation-icon {{ $icon }} lg:inline-flex"></i>
         @endif
         {{ $slot }}
+        @if ($badge > 0)
+            <span class="ml-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold leading-[18px] text-white">{{ $badge > 99 ? '99+' : $badge }}</span>
+        @endif
 
         <!-- Heroicon: chevron-down -->
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" viewBox="0 0 20 20"

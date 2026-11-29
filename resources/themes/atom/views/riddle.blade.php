@@ -2,7 +2,7 @@
     @push('title', __('Riddle of the day'))
 
     <div class="col-span-12 flex flex-col gap-y-3">
-        <x-content.content-card icon="leaderboards-icon" classes="border dark:border-gray-900">
+        <x-content.content-card :manage="\App\Filament\Resources\Website\WebsiteRiddles\WebsiteRiddleResource::getUrl(panel: 'housekeeping')" icon="leaderboards-icon" classes="border dark:border-gray-900">
             <x-slot:title>{{ __('Riddle of the day') }}</x-slot:title>
             <x-slot:under-title>{{ __('Solve it for credits. A new one shows up each day.') }}</x-slot:under-title>
 

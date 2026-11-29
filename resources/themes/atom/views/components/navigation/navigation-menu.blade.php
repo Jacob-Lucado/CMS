@@ -1,11 +1,16 @@
 <div class="relative hidden h-full w-full flex-col items-center gap-y-2 py-3! md:flex! md:flex-row! md:gap-x-8 md:gap-y-0 md:py-0!" id="mobile-menu">
     @auth
-        <x-navigation.dropdown icon="home" route-group="user*">
+        @php($unread = auth()->user()->unreadNotificationCount())
+        <x-navigation.dropdown icon="home" route-group="user*" :badge="$unread">
             {{ auth()->user()->username }}
 
             <x-slot:children>
                 <x-navigation.dropdown-child :route="route('me.show')">
                     {{ __('Home') }}
+                </x-navigation.dropdown-child>
+
+                <x-navigation.dropdown-child :route="route('notifications.index')" :badge="$unread">
+                    {{ __('Notifications') }}
                 </x-navigation.dropdown-child>
 
 				<x-navigation.dropdown-child :route="route('draw-badge')">
@@ -155,11 +160,6 @@
                 @auth
                 <x-navigation.dropdown-child :route="route('social.index')">
                     {{ __('Social feed') }}
-                </x-navigation.dropdown-child>
-                @endauth
-                @auth
-                <x-navigation.dropdown-child :route="route('notifications.index')">
-                    {{ __('Notifications') }}
                 </x-navigation.dropdown-child>
                 @endauth
             </x-slot:children>

@@ -268,6 +268,7 @@ Route::middleware(['maintenance', 'check.ban', 'force.staff.2fa'])->group(functi
         Route::get('/status', HotelStatusController::class)->name('status.index');
         Route::get('/tv', [TvPlaylistController::class, 'index'])->name('tv.index');
         Route::post('/tv', [TvPlaylistController::class, 'store'])->middleware(['auth', 'throttle:5,60'])->name('tv.store');
+        Route::delete('/tv/{entry}', [TvPlaylistController::class, 'destroy'])->whereNumber('entry')->middleware('auth')->name('tv.destroy');
         Route::get('/furni', FurniBrowserController::class)->name('furni.index');
         Route::get('/polls', [PollsController::class, 'index'])->name('polls.index');
         Route::post('/polls/{poll}/vote', [PollsController::class, 'vote'])->middleware(['auth', 'throttle:30,1'])->name('polls.vote');

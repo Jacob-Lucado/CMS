@@ -2,7 +2,7 @@
     @push('title', __('Polls'))
 
     <div class="col-span-12 flex flex-col gap-y-3">
-        <x-content.content-card icon="leaderboards-icon" classes="border dark:border-gray-900">
+        <x-content.content-card :manage="\App\Filament\Resources\Website\WebsitePolls\WebsitePollResource::getUrl(panel: 'housekeeping')" icon="leaderboards-icon" classes="border dark:border-gray-900">
             <x-slot:title>{{ __('Polls') }}</x-slot:title>
             <x-slot:under-title>{{ __('Have your say on what happens next in the hotel.') }}</x-slot:under-title>
 

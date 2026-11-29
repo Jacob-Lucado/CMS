@@ -2,7 +2,7 @@
     @push('title', __('What is new'))
 
     <div class="col-span-12 flex flex-col gap-y-3">
-        <x-content.content-card icon="leaderboards-icon" classes="border dark:border-gray-900">
+        <x-content.content-card :manage="\App\Filament\Resources\Website\ChangelogEntries\ChangelogEntryResource::getUrl(panel: 'housekeeping')" icon="leaderboards-icon" classes="border dark:border-gray-900">
             <x-slot:title>{{ __('What is new') }}</x-slot:title>
             <x-slot:under-title>{{ __('Updates, fixes and new features in the hotel.') }}</x-slot:under-title>
 
