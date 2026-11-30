@@ -36,3 +36,12 @@ test('the nitro client can show the website while the hotel keeps running', func
         ->assertSee('data-return-to-hotel', false)
         ->assertSee('data-exit-urls="' . route('logout') . ' ' . route('flash-client') . '"', false);
 })->with(['atom', 'dusk']);
+
+test('the nitro client may use the microphone for voice messages', function () {
+    installHotel();
+
+    $response = $this->actingAs(User::factory()->create())->get(route('nitro-client'))->assertOk();
+
+    expect($response->headers->get('Permissions-Policy'))->toContain('microphone=(self "' . rtrim((string) config('app.url'), '/'));
+    $response->assertSee('microphone;', false);
+});

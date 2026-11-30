@@ -53,7 +53,7 @@
 
     <div class="absolute inset-0">
         <iframe id="nitro" src="{{ $nitroUrl . (! empty($room) ? '&room=' . $room : '') }}"
-            allow="fullscreen; autoplay; clipboard-read; clipboard-write; screen-wake-lock; web-share"
+            allow="fullscreen; autoplay; clipboard-read; clipboard-write; microphone; screen-wake-lock; web-share"
             class="m-0 block size-full overflow-hidden rounded-none border-0 p-0"></iframe>
     </div>
 </main>

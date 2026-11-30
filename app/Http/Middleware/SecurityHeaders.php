@@ -21,7 +21,11 @@ class SecurityHeaders
         }
 
         $response->headers->set('Content-Security-Policy', $policy);
-        $response->headers->set('Permissions-Policy', 'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()');
+        // The client page lets the game client record voice messages; every other page keeps the microphone off.
+        $microphone = $request->routeIs('nitro-client')
+            ? '(self ' . implode(' ', array_map(fn (string $origin): string => '"' . $origin . '"', WebsiteSettingRules::clientOrigins())) . ')'
+            : '()';
+        $response->headers->set('Permissions-Policy', "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone={$microphone}, payment=(), usb=()");
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
