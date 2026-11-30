@@ -5,6 +5,7 @@ namespace App\Models\Community\RareValue;
 use App\Emulator\Contracts\FurnitureRepository;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -64,8 +65,8 @@ class WebsiteRareValue extends Model
         ];
     }
 
-    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<WebsiteRareValueHistory, $this> */
-    public function history(): \Illuminate\Database\Eloquent\Relations\HasMany
+    /** @return HasMany<WebsiteRareValueHistory, $this> */
+    public function history(): HasMany
     {
         return $this->hasMany(WebsiteRareValueHistory::class, 'rare_value_id')->oldest('id');
     }

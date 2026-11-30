@@ -5,13 +5,14 @@ namespace App\Models;
 use App\Services\Social\DiscordWebhook;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
  * @property string $title
  * @property string|null $description
  * @property string|null $location
- * @property \Illuminate\Support\Carbon $starts_at
+ * @property Carbon $starts_at
  * @property bool $published
  */
 class WebsiteEvent extends Model

@@ -3,7 +3,6 @@
 namespace App\Emulator\Drivers\Ada;
 
 use App\Emulator\Contracts\FurnitureRepository;
-use App\Emulator\Data\FurnitureDefinition;
 use App\Emulator\Data\FurnitureHolding;
 use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;

@@ -1,5 +1,6 @@
 <?php
 
+use App\Emulator\Contracts\BadgeRepository;
 use App\Filament\Forms\BadgePicker;
 use Illuminate\Support\Facades\DB;
 
@@ -17,7 +18,7 @@ test('the badge picker lists matching badges and still takes a code that is not 
 });
 
 test('a badge added by hand is made known to the game server once', function () {
-    $badges = app(App\Emulator\Contracts\BadgeRepository::class);
+    $badges = app(BadgeRepository::class);
 
     $badges->define('ZZZ');
     $badges->define('ZZZ');

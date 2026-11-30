@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * A room from the emulator's rooms table, for housekeeping.
@@ -25,7 +26,7 @@ class HotelRoom extends Model
 
     protected $guarded = [];
 
-    public function ownerUser(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function ownerUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner');
     }

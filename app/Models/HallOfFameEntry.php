@@ -4,13 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
  * @property int $user_id
  * @property string $title
  * @property string|null $note
- * @property \Illuminate\Support\Carbon $awarded_on
+ * @property Carbon $awarded_on
  */
 class HallOfFameEntry extends Model
 {

@@ -7,6 +7,7 @@ use App\Exceptions\ForumException;
 use App\Http\Controllers\Controller;
 use App\Rules\WebsiteWordfilterRule;
 use App\Services\Community\GroupForum;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,11 @@ class GroupsController extends Controller
 {
     public function __construct(private readonly GroupForum $forums)
     {
-        abort_unless(Emulator::driver() === 'plus', 404);
+        $this->middleware(function (Request $request, Closure $next): mixed {
+            abort_unless(Emulator::driver() === 'plus', 404);
+
+            return $next($request);
+        });
     }
 
     public function index(Request $request): View

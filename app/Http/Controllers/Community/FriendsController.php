@@ -6,6 +6,7 @@ use App\Emulator\Emulator;
 use App\Exceptions\FriendException;
 use App\Http\Controllers\Controller;
 use App\Services\Community\FriendService;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -14,7 +15,11 @@ class FriendsController extends Controller
 {
     public function __construct(private readonly FriendService $friends)
     {
-        abort_unless(Emulator::driver() === 'plus', 404);
+        $this->middleware(function (Request $request, Closure $next): mixed {
+            abort_unless(Emulator::driver() === 'plus', 404);
+
+            return $next($request);
+        });
     }
 
     public function index(Request $request): View

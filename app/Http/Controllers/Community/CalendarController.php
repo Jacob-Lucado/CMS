@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Community;
 use App\Contracts\Rcon;
 use App\Emulator\Emulator;
 use App\Http\Controllers\Controller;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -17,7 +18,11 @@ class CalendarController extends Controller
 {
     public function __construct()
     {
-        abort_unless(Emulator::driver() === 'plus' && Schema::hasTable('campaign_calendars'), 404);
+        $this->middleware(function (Request $request, Closure $next): mixed {
+            abort_unless(Emulator::driver() === 'plus' && Schema::hasTable('campaign_calendars'), 404);
+
+            return $next($request);
+        });
     }
 
     public function index(Request $request): View
