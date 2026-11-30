@@ -127,6 +127,10 @@ class OlympusSettings
             };
         }
 
+        if (array_key_exists('collectibles', $data)) {
+            $overrides['classic.collectibles.hub.enabled'] = (bool) $data['collectibles'];
+        }
+
         File::ensureDirectoryExists(dirname($path));
         File::put($path, json_encode($overrides, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
 

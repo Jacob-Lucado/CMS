@@ -61,6 +61,7 @@ test('saving writes the game server settings and the client settings', function 
             'wheel_free_spins' => '3',
             'gif_key' => 'gif-key',
             'show_quests' => true,
+            'collectibles' => true,
             'discord_servers' => [
                 ['label' => 'Game Junkies', 'url' => 'https://discord.gg/abc'],
             ],
@@ -77,6 +78,7 @@ test('saving writes the game server settings and the client settings', function 
 
     expect($overrides['klipy.app.key'])->toBe('gif-key')
         ->and($overrides['toolbar.hide.quests'])->toBeFalse()
+        ->and($overrides['classic.collectibles.hub.enabled'])->toBeTrue()
         ->and($overrides['discord.servers'])->toBe([['label' => 'Game Junkies', 'url' => 'https://discord.gg/abc']])
         ->and($live['klipy.app.key'])->toBe('gif-key')
         ->and($live['socket.url'])->toBe('wss://hotel.test');
