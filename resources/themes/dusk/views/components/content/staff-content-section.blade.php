@@ -4,7 +4,7 @@
      <div class="flex gap-x-2 bg-[#21242e] p-3">
          <div class="max-w-12.5 max-h-12.5 min-w-12.5 min-h-12.5 rounded-full relative flex items-center justify-center"
              style="background-color: {{ $color }}">
-             <img src="{{ asset(sprintf('%s/%s.gif', setting('badges_path'), $badge)) }}" alt="">
+             <img src="{{ asset(sprintf('%s/%s.gif', rtrim((string) setting('badges_path'), '/'), $badge)) }}" alt="">
          </div>
 
          <div class="flex flex-col justify-center text-sm">

@@ -4,6 +4,7 @@ use App\Models\Articles\WebsiteArticle;
 use App\Models\Community\Teams\WebsiteTeam;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 it('renders Plus staff cards with their rank details', function (string $theme) {
     seedPlusRoles();
@@ -56,4 +57,17 @@ it('loads the rank of Plus team members', function (string $theme) {
         ->assertOk()
         ->assertSee($member->username)
         ->assertViewHas('employees', fn (Collection $teams): bool => $teams->firstOrFail()->users->firstOrFail()->permission?->rank_name === 'Owner');
+})->with(['atom', 'dusk']);
+
+it('joins the rank badge to the badge folder with one slash', function (string $theme) {
+    seedPlusRoles();
+    DB::table('roles')->where('id', 9)->update(['badge_code' => 'MNGER']);
+    $staff = User::factory()->create(['rank' => 7]);
+    setSetting('theme', $theme);
+    setSetting('badges_path', 'https://hotel.test/c_images/album1584/');
+
+    $this->actingAs($staff)->get(route('staff.index'))
+        ->assertOk()
+        ->assertSee('https://hotel.test/c_images/album1584/MNGER.gif', false)
+        ->assertDontSee('album1584//MNGER.gif', false);
 })->with(['atom', 'dusk']);
