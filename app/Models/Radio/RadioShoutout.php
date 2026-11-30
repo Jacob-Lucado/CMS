@@ -32,7 +32,7 @@ class RadioShoutout extends Model
         return [
             'id' => $this->id,
             'message' => $this->message,
-            'by' => $this->user?->username ?? __('Someone'),
+            'by' => $this->user->username ?? __('Someone'),
             'mine' => $this->user_id === $viewer->id,
         ];
     }

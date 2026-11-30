@@ -24,7 +24,7 @@ class FriendsController extends Controller
 
     public function index(Request $request): View
     {
-        $user = $request->user();
+        $user = $this->player($request);
 
         return view('community.friends', [
             'friends' => $this->friends->friends($user),
@@ -37,22 +37,40 @@ class FriendsController extends Controller
     {
         $data = $request->validate(['username' => ['required', 'string', 'max:50']]);
 
-        return $this->attempt(fn () => __('Friend request sent to :name.', ['name' => $this->friends->request($request->user(), $data['username'])->username]));
+        return $this->attempt(fn () => __('Friend request sent to :name.', ['name' => $this->friends->request($this->player($request), $data['username'])->username]));
     }
 
     public function accept(Request $request, int $user): RedirectResponse
     {
-        return $this->attempt(fn () => $this->friends->accept($request->user(), $user) ?? __('You are now friends.'));
+        $player = $this->player($request);
+
+        return $this->attempt(function () use ($player, $user) {
+            $this->friends->accept($player, $user);
+
+            return __('You are now friends.');
+        });
     }
 
     public function decline(Request $request, int $user): RedirectResponse
     {
-        return $this->attempt(fn () => $this->friends->decline($request->user(), $user) ?? __('Request declined.'));
+        $player = $this->player($request);
+
+        return $this->attempt(function () use ($player, $user) {
+            $this->friends->decline($player, $user);
+
+            return __('Request declined.');
+        });
     }
 
     public function destroy(Request $request, int $user): RedirectResponse
     {
-        return $this->attempt(fn () => $this->friends->remove($request->user(), $user) ?? __('Friend removed.'));
+        $player = $this->player($request);
+
+        return $this->attempt(function () use ($player, $user) {
+            $this->friends->remove($player, $user);
+
+            return __('Friend removed.');
+        });
     }
 
     private function attempt(callable $action): RedirectResponse

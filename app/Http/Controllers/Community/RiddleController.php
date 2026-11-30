@@ -24,7 +24,7 @@ class RiddleController extends Controller
     public function answer(Request $request, RiddleService $riddles): RedirectResponse
     {
         $data = $request->validate(['answer' => ['required', 'string', 'max:100']]);
-        $result = $riddles->answer($request->user(), $data['answer']);
+        $result = $riddles->answer($this->player($request), $data['answer']);
 
         $redirect = back()->with('status', $result['message']);
 

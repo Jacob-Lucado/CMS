@@ -6,6 +6,7 @@ use App\Exceptions\ForumException;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use stdClass;
 
 /**
  * Group forums on the website, sharing the hotel's forum tables and rules: who may read, post, start threads and
@@ -29,8 +30,7 @@ class GroupForum
 
     public const STATE_HIDDEN_BY_STAFF = 20;
 
-    /** @return object{id: int, owner_id: int, read_permission: int, post_permission: int, thread_permission: int, moderate_permission: int, message_count: int, member: bool, admin: bool}|null */
-    public function forum(int $groupId, ?User $viewer): ?object
+    public function forum(int $groupId, ?User $viewer): ?stdClass
     {
         $forum = DB::table('groups as g')->leftJoin('group_forums as f', 'f.group_id', '=', 'g.id')
             ->where('g.id', $groupId)->where('g.forum_enabled', true)
@@ -49,7 +49,7 @@ class GroupForum
         return $forum;
     }
 
-    public function can(object $forum, ?User $viewer, int $permission): bool
+    public function can(stdClass $forum, ?User $viewer, int $permission): bool
     {
         if ($viewer === null) {
             return $permission === 0;
@@ -63,12 +63,12 @@ class GroupForum
         };
     }
 
-    public function moderates(object $forum, ?User $viewer): bool
+    public function moderates(stdClass $forum, ?User $viewer): bool
     {
         return $viewer !== null && $this->can($forum, $viewer, (int) $forum->moderate_permission);
     }
 
-    public function visible(int $state, object $forum, ?User $viewer): bool
+    public function visible(int $state, stdClass $forum, ?User $viewer): bool
     {
         return $state < self::STATE_HIDDEN || ($viewer !== null && $this->staff($viewer)) || ($state === self::STATE_HIDDEN && $this->moderates($forum, $viewer));
     }
@@ -98,6 +98,10 @@ class GroupForum
             DB::table('group_forums')->insertOrIgnore(['group_id' => $groupId]);
             DB::table('group_memberships')->where('group_id', $groupId)->where('user_id', $user->id)->lockForUpdate()->get();
             $forum = $this->forum($groupId, $user);
+
+            if ($forum === null) {
+                throw new ForumException(__('This group has no forum.'));
+            }
 
             if (! $this->can($forum, $user, (int) $forum->read_permission) || ! $this->can($forum, $user, (int) ($threadId === null ? $forum->thread_permission : $forum->post_permission))) {
                 throw new ForumException($threadId === null ? __('You cannot start threads in this forum.') : __('You cannot reply in this forum.'));

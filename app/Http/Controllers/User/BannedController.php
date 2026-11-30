@@ -38,7 +38,7 @@ class BannedController extends Controller
             'message' => ['required', 'string', 'min:20', 'max:2000'],
         ]);
 
-        $name = $user?->username ?? trim($data['username']);
+        $name = $user->username ?? trim($data['username']);
 
         if (BanAppeal::query()->where('username', $name)->where('status', 'pending')->exists()) {
             return back()->with('status', __('Your appeal is already with the team.'));

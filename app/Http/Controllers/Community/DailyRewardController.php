@@ -13,10 +13,10 @@ class DailyRewardController extends Controller
 {
     public function show(Request $request, DailyRewardService $rewards): View
     {
-        $status = $rewards->status($request->user());
+        $status = $rewards->status($this->player($request));
 
         return view('daily-reward', [
-            'reward' => DailyReward::query()->firstOrNew(['user_id' => $request->user()->id]),
+            'reward' => DailyReward::query()->firstOrNew(['user_id' => $this->player($request)->id]),
             'claimed' => $status['claimed'],
             'streak' => $status['streak'],
             'amount' => $status['amount'],
@@ -25,6 +25,6 @@ class DailyRewardController extends Controller
 
     public function claim(Request $request, DailyRewardService $rewards): RedirectResponse
     {
-        return back()->with('status', $rewards->claim($request->user())['message']);
+        return back()->with('status', $rewards->claim($this->player($request))['message']);
     }
 }

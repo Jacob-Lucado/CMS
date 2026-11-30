@@ -39,21 +39,21 @@ class SuggestionsController extends Controller
             'body' => ['required', 'string', 'min:15', 'max:1500'],
         ]);
 
-        Suggestion::query()->create($data + ['user_id' => $request->user()->id]);
+        Suggestion::query()->create($data + ['user_id' => $this->player($request)->id]);
 
         return back()->with('status', __('Thanks! Your idea is on the board.'));
     }
 
     public function vote(Request $request, Suggestion $suggestion): RedirectResponse
     {
-        if ($suggestion->user_id === $request->user()->id) {
+        if ($suggestion->user_id === $this->player($request)->id) {
             return back()->with('status', __('You cannot vote for your own idea.'));
         }
 
         try {
-            SuggestionVote::query()->create(['suggestion_id' => $suggestion->id, 'user_id' => $request->user()->id]);
+            SuggestionVote::query()->create(['suggestion_id' => $suggestion->id, 'user_id' => $this->player($request)->id]);
         } catch (QueryException) {
-            SuggestionVote::query()->where('suggestion_id', $suggestion->id)->where('user_id', $request->user()->id)->delete();
+            SuggestionVote::query()->where('suggestion_id', $suggestion->id)->where('user_id', $this->player($request)->id)->delete();
         }
 
         return back();

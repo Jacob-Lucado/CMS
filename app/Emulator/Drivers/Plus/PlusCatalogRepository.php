@@ -7,6 +7,7 @@ use App\Emulator\Data\CatalogOffer;
 use App\Emulator\Data\CatalogPage;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use stdClass;
 
 final class PlusCatalogRepository implements CatalogRepository
 {
@@ -17,7 +18,7 @@ final class PlusCatalogRepository implements CatalogRepository
         'badge_display', 'badge', 'bot', 'purchasable_clothing', 'pet'];
 
     /** Website-buyable offers: one furni the hotel can hand over as is, priced in credits, duckets or diamonds, not limited, no club needed. */
-    public function webOffer(int $offerId): ?object
+    public function webOffer(int $offerId): ?stdClass
     {
         return $this->webOffers([$offerId])->first();
     }
@@ -25,7 +26,7 @@ final class PlusCatalogRepository implements CatalogRepository
     /**
      * @param  list<int>  $offerIds
      *
-     * @return Collection<int, object>
+     * @return Collection<int, stdClass>
      */
     private function webOffers(array $offerIds): Collection
     {
@@ -65,7 +66,7 @@ final class PlusCatalogRepository implements CatalogRepository
             ->where('visible', 1)->where('enabled', 1)->whereNull('required_permission')
             ->orderBy('position')->orderBy('caption')
             ->get(['id', 'parent_id', 'caption'])
-            ->map(fn (object $row) => new CatalogPage((int) $row->id, $row->parent_id === null ? null : (int) $row->parent_id, (string) $row->caption));
+            ->map(fn (stdClass $row) => new CatalogPage((int) $row->id, $row->parent_id === null ? null : (int) $row->parent_id, (string) $row->caption));
     }
 
     public function offers(int $pageId): Collection
@@ -76,7 +77,7 @@ final class PlusCatalogRepository implements CatalogRepository
             ->orderBy('catalog_page_offers.position')
             ->get(['catalog_offers.id', 'catalog_offers.localization_key', 'catalog_offers.cost_credits', 'catalog_offers.cost_points', 'catalog_offers.points_type', 'catalog_offers.bulk_purchase']);
 
-        $buyable = $this->webBuyable($rows->pluck('id')->all());
+        $buyable = $this->webBuyable(array_values($rows->pluck('id')->map(fn ($id): int => (int) $id)->all()));
 
         $first = DB::table('catalog_offer_products')
             ->leftJoin('furniture', 'furniture.id', '=', 'catalog_offer_products.furniture_id')
@@ -85,7 +86,7 @@ final class PlusCatalogRepository implements CatalogRepository
             ->get(['catalog_offer_products.offer_id', 'catalog_offer_products.product_type', 'catalog_offer_products.badge_code', 'furniture.public_name', 'furniture.item_name'])
             ->unique('offer_id')->keyBy('offer_id');
 
-        return $rows->map(function (object $row) use ($first, $buyable): CatalogOffer {
+        return $rows->map(function (stdClass $row) use ($first, $buyable): CatalogOffer {
             $product = $first->get($row->id);
             $name = $product?->public_name ?: ($product?->badge_code ?: $row->localization_key);
 

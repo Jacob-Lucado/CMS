@@ -49,6 +49,11 @@ class ManageVouchers extends ManageRecords
                 ->icon('heroicon-o-arrow-down-tray')
                 ->action(fn (): StreamedResponse => response()->streamDownload(function (): void {
                     $out = fopen('php://output', 'w');
+
+                    if ($out === false) {
+                        return;
+                    }
+
                     fputcsv($out, ['code', 'reward', 'amount', 'used', 'max_uses', 'enabled']);
                     Voucher::query()->orderBy('voucher')->each(fn (Voucher $v) => fputcsv($out, [$v->voucher, $v->type, $v->value, $v->current_uses, $v->max_uses, (int) $v->enabled]));
                     fclose($out);

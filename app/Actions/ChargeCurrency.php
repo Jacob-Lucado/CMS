@@ -32,6 +32,7 @@ class ChargeCurrency
      * @param  Closure(): T  $purchase
      *
      * @throws NotEnoughCurrencyException
+     * @throws CurrencyGrantException
      *
      * @return T
      */

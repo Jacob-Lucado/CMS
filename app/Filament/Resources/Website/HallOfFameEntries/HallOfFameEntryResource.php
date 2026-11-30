@@ -43,7 +43,7 @@ class HallOfFameEntryResource extends Resource
                 ->label(__('Player'))
                 ->searchable()
                 ->getSearchResultsUsing(fn (string $search): array => User::query()->where('username', 'like', addcslashes($search, '%_\\') . '%')->limit(30)->pluck('username', 'id')->all())
-                ->getOptionLabelUsing(fn ($value): ?string => User::query()->find($value)?->username)
+                ->getOptionLabelUsing(fn ($value): ?string => User::query()->find((int) $value)?->username)
                 ->required(),
             TextInput::make('title')->label(__('Title'))->placeholder(__('Builder of the week'))->required()->maxLength(80),
             TextInput::make('note')->label(__('Why'))->maxLength(255),

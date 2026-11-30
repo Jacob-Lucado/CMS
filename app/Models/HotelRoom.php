@@ -26,6 +26,7 @@ class HotelRoom extends Model
 
     protected $guarded = [];
 
+    /** @return BelongsTo<User, $this> */
     public function ownerUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner');

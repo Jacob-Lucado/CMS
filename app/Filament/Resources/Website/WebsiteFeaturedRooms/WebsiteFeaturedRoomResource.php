@@ -44,7 +44,7 @@ class WebsiteFeaturedRoomResource extends Resource
                 ->label(__('Room'))
                 ->searchable()
                 ->getSearchResultsUsing(fn (string $search): array => HotelRoom::query()->where('caption', 'like', '%' . addcslashes($search, '%_\\') . '%')->limit(30)->pluck('caption', 'id')->all())
-                ->getOptionLabelUsing(fn ($value): ?string => HotelRoom::query()->find($value)?->caption)
+                ->getOptionLabelUsing(fn ($value): ?string => HotelRoom::query()->find((int) $value)?->caption)
                 ->required(),
             TextInput::make('note')->label(__('Note'))->maxLength(255)->placeholder(__('Why we like it')),
             TextInput::make('position')->label(__('Order'))->numeric()->default(0),

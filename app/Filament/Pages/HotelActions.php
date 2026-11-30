@@ -132,6 +132,7 @@ class HotelActions extends Page
                 ->all());
     }
 
+    /** @param  array<int, mixed>  $fields */
     private function playerAction(string $name, string $label, string $icon, array $fields, callable $run, string $done, bool $confirm = false): Action
     {
         $action = Action::make($name)
@@ -140,7 +141,7 @@ class HotelActions extends Page
             ->modalHeading($label)
             ->schema([$this->playerField(), ...$fields])
             ->action(function (array $data) use ($run, $done): void {
-                $user = User::query()->find($data['player']);
+                $user = User::query()->find((int) $data['player']);
 
                 if ($user === null) {
                     Notification::make()->danger()->title(__('Player not found'))->send();
@@ -203,7 +204,7 @@ class HotelActions extends Page
             ])
             ->requiresConfirmation()
             ->action(function (array $data): void {
-                $names = collect(preg_split('/[\s,]+/', (string) $data['names'], -1, PREG_SPLIT_NO_EMPTY))->unique()->take(200);
+                $names = collect(preg_split('/[\s,]+/', (string) $data['names'], -1, PREG_SPLIT_NO_EMPTY) ?: [])->unique()->take(200);
                 $users = User::query()->whereIn('username', $names)->get();
                 $missing = $names->diff($users->pluck('username'))->values();
 

@@ -42,7 +42,7 @@ class PaypalTransactionResource extends Resource
                 TextColumn::make('user.username')->label(__('Player'))->searchable(),
                 TextColumn::make('description')->label(__('Package'))->limit(40)->searchable(),
                 TextColumn::make('amount')->label(__('Amount'))->formatStateUsing(fn ($state, $record) => number_format(((int) $state) / 100, 2) . ' ' . strtoupper((string) $record->currency))->sortable(),
-                TextColumn::make('status')->label(__('Status'))->badge()->formatStateUsing(fn ($state) => is_object($state) ? ucfirst(strtolower($state->name)) : (string) $state),
+                TextColumn::make('status')->label(__('Status'))->badge()->formatStateUsing(fn ($state) => $state instanceof \UnitEnum ? ucfirst(strtolower($state->name)) : (string) $state),
                 TextColumn::make('transaction_id')->label(__('Transaction'))->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('credited_at')->label(__('Credited'))->dateTime()->placeholder(__('Not credited'))->sortable(),
                 TextColumn::make('created_at')->label(__('Created'))->dateTime()->sortable(),

@@ -36,8 +36,6 @@ class ToolController extends Controller
         $data = ['client' => $type, 'sso' => $sso];
         if ($type === 'air') {
             $data['url'] = $client->airUrl($sso);
-        } elseif ($type === 'nitro') {
-            $data['url'] = rtrim(url((string) setting('nitro_path', config('habbo.client.nitro_path'))), '/') . '/index.html?sso=' . rawurlencode($sso);
         } else {
             $base = rtrim(url((string) config('habbo.flash.swf_base_path')), '/');
             $data['url'] = $base . '/' . config('habbo.flash.production_folder') . '/' . config('habbo.flash.habbo_swf');

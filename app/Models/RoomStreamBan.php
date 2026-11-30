@@ -40,11 +40,11 @@ class RoomStreamBan extends Model
         parse_str($parts['query'] ?? '', $query);
 
         if (in_array($host, ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be'], true)) {
-            if (! empty($query['list']) && preg_match('/^[A-Za-z0-9_-]{10,64}$/', $query['list'])) {
+            if (is_string($query['list'] ?? null) && preg_match('/^[A-Za-z0-9_-]{10,64}$/', $query['list'])) {
                 return 'youtube-list:' . $query['list'];
             }
 
-            $video = $query['v'] ?? null;
+            $video = is_string($query['v'] ?? null) ? $query['v'] : null;
 
             if ($video === null && preg_match('#^/(?:shorts/|embed/|live/)?([A-Za-z0-9_-]{11})$#i', $parts['path'] ?? '', $match)) {
                 $video = $match[1];

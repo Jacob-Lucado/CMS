@@ -37,7 +37,7 @@ class PollsController extends Controller
         }
 
         try {
-            WebsitePollVote::query()->create(['poll_id' => $poll->id, 'user_id' => $request->user()->id, 'option_index' => $data['option']]);
+            WebsitePollVote::query()->create(['poll_id' => $poll->id, 'user_id' => $this->player($request)->id, 'option_index' => $data['option']]);
         } catch (QueryException) {
             return back()->with('status', __('You already voted in this poll.'));
         }

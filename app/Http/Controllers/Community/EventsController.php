@@ -13,7 +13,7 @@ class EventsController extends Controller
     public function __invoke(): View
     {
         $events = WebsiteEvent::query()->where('published', true)->withCount('attendees')->orderBy('starts_at')->get();
-        $going = auth()->check() ? auth()->user()->eventsGoing()->pluck('website_events.id')->all() : [];
+        $going = auth()->check() ? $this->player(request())->eventsGoing()->pluck('website_events.id')->all() : [];
 
         return view('events', [
             'going' => $going,
@@ -26,7 +26,7 @@ class EventsController extends Controller
     {
         abort_unless($event->published && $event->starts_at->isFuture(), 404);
 
-        $request->user()->eventsGoing()->toggle($event->id);
+        $this->player($request)->eventsGoing()->toggle($event->id);
 
         return back();
     }

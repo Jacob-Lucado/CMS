@@ -30,7 +30,7 @@ class CatalogPurchaseController extends Controller
         abort_if($row === null, 404);
 
         $amount = (int) $request->validate(['amount' => ['required', 'integer', 'min:1', 'max:' . ($row->bulk_purchase ? PlusCatalogRepository::MAX_WEB_AMOUNT : 1)]])['amount'];
-        $user = $request->user();
+        $user = $this->player($request);
         $name = $row->public_name ?: $row->item_name;
         $pieces = $amount * max(1, (int) $row->amount);
 

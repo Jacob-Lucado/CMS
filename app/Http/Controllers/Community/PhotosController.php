@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\Community\CameraService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use stdClass;
 use Symfony\Component\HttpFoundation\Response;
 
 class PhotosController extends Controller
@@ -34,7 +35,11 @@ class PhotosController extends Controller
         return response()->view('community.photos', ['photos' => $this->published($request)]);
     }
 
-    /** Emulators that keep their own photo tables list them through the repository. */
+    /**
+     * Emulators that keep their own photo tables list them through the repository.
+     *
+     * @return Paginator<int, object{url: string, user: User|null}&stdClass>
+     */
     private function published(Request $request): Paginator
     {
         $page = max(1, (int) $request->query('page', 1));

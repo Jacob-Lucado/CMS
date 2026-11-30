@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Atom\Tickets;
 
 use App\Filament\Resources\Atom\Tickets\Pages\ListTickets;
 use App\Models\Help\WebsiteHelpCenterTicket;
+use App\Models\User;
 use App\Services\Help\TicketService;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
@@ -68,7 +69,7 @@ class TicketResource extends Resource
             TextEntry::make('conversation')
                 ->label(__('Replies'))
                 ->state(fn (WebsiteHelpCenterTicket $record): string => $record->replies()->with('user')->oldest('id')->get()
-                    ->map(fn ($reply) => '<p><strong>' . e($reply->user?->username ?? '?') . '</strong> (' . e((string) $reply->created_at) . ')</p>' . $reply->content)
+                    ->map(fn ($reply) => '<p><strong>' . e($reply->user->username ?? '?') . '</strong> (' . e((string) $reply->created_at) . ')</p>' . $reply->content)
                     ->implode('<hr>') ?: '-')
                 ->html()
                 ->columnSpanFull(),
@@ -98,19 +99,27 @@ class TicketResource extends Resource
                     ->icon('heroicon-o-chat-bubble-left-right')
                     ->schema([Textarea::make('content')->label(__('Your reply'))->required()->rows(5)])
                     ->action(function (WebsiteHelpCenterTicket $record, array $data): void {
-                        app(TicketService::class)->reply(Auth::user(), $record, nl2br(e($data['content'])));
+                        app(TicketService::class)->reply(self::staff(), $record, nl2br(e($data['content'])));
                         Notification::make()->title(__('Reply sent'))->success()->send();
                     }),
                 Action::make('toggle')
                     ->label(fn (WebsiteHelpCenterTicket $record) => $record->open ? __('Close') : __('Reopen'))
                     ->icon(fn (WebsiteHelpCenterTicket $record) => $record->open ? 'heroicon-o-check-circle' : 'heroicon-o-arrow-path')
                     ->requiresConfirmation()
-                    ->action(fn (WebsiteHelpCenterTicket $record) => app(TicketService::class)->toggle(Auth::user(), $record)),
+                    ->action(fn (WebsiteHelpCenterTicket $record) => app(TicketService::class)->toggle(self::staff(), $record)),
             ]);
     }
 
     public static function getPages(): array
     {
         return ['index' => ListTickets::route('/')];
+    }
+
+    private static function staff(): User
+    {
+        $user = Auth::user();
+        abort_unless($user instanceof User, 403);
+
+        return $user;
     }
 }

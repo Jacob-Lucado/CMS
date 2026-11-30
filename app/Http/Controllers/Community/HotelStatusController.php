@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
+use stdClass;
 
 class HotelStatusController extends Controller
 {
@@ -37,23 +38,23 @@ class HotelStatusController extends Controller
         }
 
         $samples = DB::table('website_online_samples');
-        $point = fn (object $row): array => ['t' => Carbon::parse($row->sampled_at)->toIso8601String(), 'v' => (int) $row->online];
+        $point = fn (stdClass $row): array => ['t' => Carbon::parse($row->sampled_at)->toIso8601String(), 'v' => (int) $row->online];
 
         $day = (clone $samples)->where('sampled_at', '>=', now()->subDay())->orderBy('sampled_at')->get(['sampled_at', 'online'])->map($point)->all();
 
         // A week is shown hour by hour, each hour at its busiest.
         $week = (clone $samples)->where('sampled_at', '>=', now()->subDays(7))->orderBy('sampled_at')->get(['sampled_at', 'online'])
-            ->groupBy(fn (object $row): string => Carbon::parse($row->sampled_at)->format('Y-m-d H:00:00'))
+            ->groupBy(fn (stdClass $row): string => Carbon::parse($row->sampled_at)->format('Y-m-d H:00:00'))
             ->map(fn ($rows, string $hour): array => ['t' => Carbon::parse($hour)->toIso8601String(), 'v' => (int) $rows->max('online')])
-            ->values()->all();
+            ->all();
 
         $peak = fn ($query): ?array => ($row = $query->orderByDesc('online')->orderBy('sampled_at')->first(['sampled_at', 'online'])) && $row->online > 0
             ? ['v' => (int) $row->online, 't' => Carbon::parse($row->sampled_at)->toIso8601String()]
             : null;
 
         return [
-            'day' => $day,
-            'week' => $week,
+            'day' => array_values($day),
+            'week' => array_values($week),
             'peakToday' => $peak((clone $samples)->where('sampled_at', '>=', now()->startOfDay())),
             'peakEver' => $peak(clone $samples),
         ];

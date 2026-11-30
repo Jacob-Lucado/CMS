@@ -160,11 +160,10 @@ class OlympusSettings
      */
     private function discordServers(mixed $servers): array
     {
-        return collect(is_array($servers) ? $servers : [])
+        return array_values(collect(is_array($servers) ? $servers : [])
             ->map(fn ($server): array => ['label' => trim((string) ($server['label'] ?? '')), 'url' => trim((string) ($server['url'] ?? ''))])
             ->filter(fn (array $server): bool => $server['label'] !== '' && str_starts_with($server['url'], 'https://'))
-            ->values()
-            ->all();
+            ->all());
     }
 
     /** @return array<string, mixed> */

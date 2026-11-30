@@ -136,7 +136,7 @@ class ImportBadgeData extends Command
             ->map(fn ($code) => trim((string) $code))
             ->filter(fn (string $code) => $code !== '' && strlen($code) <= 255 && ! preg_match('/^\d+_[0-9A-Z]{26}$/', $code))
             ->unique()
-            ->diff($known)
+            ->reject(fn (string $code) => $known->contains($code))
             ->map(fn (string $code) => ['badge_key' => $code, 'badge_name' => $code, 'badge_description' => 'No description available'])
             ->values();
     }

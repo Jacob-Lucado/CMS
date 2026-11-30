@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use stdClass;
 
 /**
  * Arcturus inventory rows live in items, referencing items_base via item_id.
@@ -60,7 +61,7 @@ class ArcturusFurnitureRepository implements FurnitureRepository
             ->orderByDesc('item_count')
             ->limit($limit)
             ->get()
-            ->map(fn (object $row) => new FurnitureHolding(
+            ->map(fn (stdClass $row) => new FurnitureHolding(
                 (int) data_get($row, 'user_id'),
                 (int) data_get($row, 'item_count'),
             ));
@@ -76,7 +77,7 @@ class ArcturusFurnitureRepository implements FurnitureRepository
             ->orderBy('public_name')
             ->paginate($perPage, ['id', 'item_name', 'public_name', 'type', 'width', 'length', 'allow_trade'])
             ->withQueryString()
-            ->through(fn (object $row) => new FurnitureDefinition(
+            ->through(fn (stdClass $row) => new FurnitureDefinition(
                 (int) $row->id,
                 (string) $row->item_name,
                 (string) $row->public_name,
