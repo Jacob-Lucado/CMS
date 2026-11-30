@@ -1,8 +1,10 @@
 <?php
 
+use App\Contracts\Rcon;
 use App\Filament\Pages\OlympusSettings;
 use App\Models\User;
 use App\Models\WebsiteHousekeepingPermission;
+use App\Services\FakeRcon;
 use App\Services\HousekeepingPermissionsService;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
@@ -16,12 +18,12 @@ beforeEach(function () {
     grantHousekeepingPermission('manage_hotel', 7);
     Filament::setCurrentPanel(Filament::getPanel('housekeeping'));
 
-    $this->folder = storage_path('framework/testing/olympus-'.uniqid());
+    $this->folder = storage_path('framework/testing/olympus-' . uniqid());
     File::ensureDirectoryExists($this->folder);
-    File::put($this->folder.'/ui-config.json', json_encode(['socket.url' => 'wss://hotel.test', 'klipy.app.key' => '']));
+    File::put($this->folder . '/ui-config.json', json_encode(['socket.url' => 'wss://hotel.test', 'klipy.app.key' => '']));
     config([
-        'hotel.olympus.client_overrides' => $this->folder.'/overrides/ui-config.json',
-        'hotel.olympus.client_ui_config' => $this->folder.'/ui-config.json',
+        'hotel.olympus.client_overrides' => $this->folder . '/overrides/ui-config.json',
+        'hotel.olympus.client_ui_config' => $this->folder . '/ui-config.json',
     ]);
 });
 
@@ -70,8 +72,8 @@ test('saving writes the game server settings and the client settings', function 
     expect(DB::table('server_settings')->where('key', 'olympus.translation.google.key')->value('value'))->toBe('translate-key')
         ->and(DB::table('server_settings')->where('key', 'wheel.free_spins_per_day')->value('value'))->toBe('3');
 
-    $overrides = json_decode(File::get($this->folder.'/overrides/ui-config.json'), true);
-    $live = json_decode(File::get($this->folder.'/ui-config.json'), true);
+    $overrides = json_decode(File::get($this->folder . '/overrides/ui-config.json'), true);
+    $live = json_decode(File::get($this->folder . '/ui-config.json'), true);
 
     expect($overrides['klipy.app.key'])->toBe('gif-key')
         ->and($overrides['toolbar.hide.quests'])->toBeFalse()
@@ -81,12 +83,13 @@ test('saving writes the game server settings and the client settings', function 
 });
 
 test('saving tells a running game server to reload its settings', function () {
-    $this->rcon->connected();
+    $rcon = (new FakeRcon)->connected();
+    app()->instance(Rcon::class, $rcon);
     $this->actingAs(User::factory()->create(['rank' => 7]));
 
     Livewire::test(OlympusSettings::class)->call('save')->assertNotified();
 
-    expect(collect($this->rcon->calls)->where('method', 'sendCommand')->pluck('args.command')->all())->toBe(['reload_server_settings']);
+    expect(collect($rcon->calls)->where('method', 'sendCommand')->pluck('args.command')->all())->toBe(['reload_server_settings']);
 });
 
 test('a Discord server link that is not https is refused', function () {
@@ -97,7 +100,7 @@ test('a Discord server link that is not https is refused', function () {
         ->call('save')
         ->assertHasFormErrors();
 
-    expect(File::exists($this->folder.'/overrides/ui-config.json'))->toBeFalse();
+    expect(File::exists($this->folder . '/overrides/ui-config.json'))->toBeFalse();
 });
 
 test('without a client settings file only the game server settings are saved', function () {
@@ -110,5 +113,5 @@ test('without a client settings file only the game server settings are saved', f
         ->assertNotified();
 
     expect(DB::table('server_settings')->where('key', 'wheel.free_spins_per_day')->value('value'))->toBe('2')
-        ->and(File::exists($this->folder.'/overrides/ui-config.json'))->toBeFalse();
+        ->and(File::exists($this->folder . '/overrides/ui-config.json'))->toBeFalse();
 });

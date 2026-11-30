@@ -100,6 +100,7 @@ class OlympusSettings
      * Saves the client settings to the override file and the live ui-config.
      *
      * @param  array<string, mixed>  $data
+     *
      * @return bool false when no override file is set up on this hotel
      */
     public function saveClient(array $data): bool
@@ -127,12 +128,12 @@ class OlympusSettings
         }
 
         File::ensureDirectoryExists(dirname($path));
-        File::put($path, json_encode($overrides, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n");
+        File::put($path, json_encode($overrides, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
 
         $live = $this->livePath();
 
         if ($live !== null && File::isWritable($live)) {
-            File::put($live, json_encode(array_merge($this->liveClientConfig(), $overrides), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n");
+            File::put($live, json_encode(array_merge($this->liveClientConfig(), $overrides), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
         }
 
         return true;
@@ -145,6 +146,7 @@ class OlympusSettings
 
     /**
      * @param  mixed  $servers  rows from the form's repeater
+     *
      * @return list<array{label: string, url: string}>
      */
     private function discordServers(mixed $servers): array
