@@ -28,4 +28,20 @@ return [
 
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Olympus client
+    |--------------------------------------------------------------------------
+    |
+    | Where housekeeping keeps the Olympus client settings. The hotel merges
+    | the overrides file into the client's ui-config on every start, and the
+    | live ui-config is updated on save so players get changes on reload.
+    |
+    */
+
+    'olympus' => [
+        'client_overrides' => env('OLYMPUS_CLIENT_OVERRIDES'),
+        'client_ui_config' => env('OLYMPUS_CLIENT_UI_CONFIG'),
+    ],
+
 ];
