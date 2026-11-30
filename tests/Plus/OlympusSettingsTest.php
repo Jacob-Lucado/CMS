@@ -45,6 +45,7 @@ test('the page shows the plugin defaults when nothing is set yet', function () {
         ->assertOk()
         ->assertSchemaStateSet([
             'wheel_free_spins' => '1',
+            'soundboard_rooms_default' => '1',
             'prefix_font_price_points' => '250',
             'custom_badges_max_bytes' => '20000',
             'prefix_blacklist' => 'admin;staff;moderator;supermod;super mod;owner;founder;support',

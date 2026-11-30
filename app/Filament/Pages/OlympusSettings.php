@@ -114,7 +114,11 @@ class OlympusSettings extends Page
                             TextInput::make('mentions_store_limit')->label(__('Mentions kept in each player\'s inbox'))->integer()->minValue(1)->maxValue(200)->required(),
                             TextInput::make('mentions_room_cooldown')->label(__('Wait between @room, @friends and @everyone (ms)'))->integer()->minValue(0)->maxValue(600000)->required(),
                         ]),
-                        Section::make(__('Soundboard'))->schema([
+                        Section::make(__('Soundboard'))->columns(2)->schema([
+                            Select::make('soundboard_rooms_default')
+                                ->label(__('Soundboard in rooms'))
+                                ->helperText(__('For rooms whose owner has not chosen. Owners can still turn it on or off in room settings.'))
+                                ->options(['1' => __('On'), '0' => __('Off')])->required(),
                             TextInput::make('soundboard_cooldown')->label(__('Seconds between sounds for one player'))->integer()->minValue(0)->maxValue(600)->required(),
                         ]),
                     ]),

@@ -29,6 +29,7 @@ class OlympusSettings
         'custom_badges_currency' => ['olympus.custombadges.currency', '-1'],
         'custom_badges_max_bytes' => ['olympus.custombadges.max_bytes', '20000'],
         'soundboard_cooldown' => ['olympus.soundboard.cooldown_seconds', '5'],
+        'soundboard_rooms_default' => ['olympus.soundboard.rooms_default', '1'],
         'wheel_free_spins' => ['wheel.free_spins_per_day', '1'],
         'wheel_spin_cost' => ['wheel.spin_cost', '50'],
         'wheel_spin_cost_type' => ['wheel.spin_cost_type', '5'],
