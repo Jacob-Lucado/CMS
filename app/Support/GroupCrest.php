@@ -51,7 +51,13 @@ final class GroupCrest
 
     private static function light(string $hex): bool
     {
-        [$r, $g, $b] = sscanf($hex, '#%02x%02x%02x');
+        $channels = sscanf($hex, '#%02x%02x%02x');
+
+        if (! is_array($channels)) {
+            return false;
+        }
+
+        [$r, $g, $b] = $channels;
 
         return (0.299 * $r + 0.587 * $g + 0.114 * $b) > 160;
     }

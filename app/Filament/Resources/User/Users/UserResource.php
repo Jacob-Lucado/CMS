@@ -338,7 +338,7 @@ class UserResource extends Resource
                         ->requiresConfirmation()
                         ->deselectRecordsAfterCompletion()
                         ->action(function (EloquentCollection $records, array $data): void {
-                            $records->each(fn (User $user) => app(Rcon::class)->giveBadge($user, $data['badge']));
+                            $records->whereInstanceOf(User::class)->each(fn (User $user) => app(Rcon::class)->giveBadge($user, $data['badge']));
                             Notification::make()->success()->title(__('Badge given to :count players', ['count' => $records->count()]))->send();
                         }),
                     BulkAction::make('giveCurrency')
@@ -354,7 +354,7 @@ class UserResource extends Resource
                         ->deselectRecordsAfterCompletion()
                         ->action(function (EloquentCollection $records, array $data): void {
                             $currency = constant(CurrencyTypes::class . '::' . $data['currency']);
-                            $records->each(fn (User $user) => app(Rcon::class)->giveCurrency($user, $currency, (int) $data['amount']));
+                            $records->whereInstanceOf(User::class)->each(fn (User $user) => app(Rcon::class)->giveCurrency($user, $currency, (int) $data['amount']));
                             Notification::make()->success()->title(__('Currency given to :count players', ['count' => $records->count()]))->send();
                         }),
                     BulkAction::make('disconnect')
@@ -365,7 +365,7 @@ class UserResource extends Resource
                         ->requiresConfirmation()
                         ->deselectRecordsAfterCompletion()
                         ->action(function (EloquentCollection $records): void {
-                            $records->each(fn (User $user) => app(Rcon::class)->disconnectUser($user));
+                            $records->whereInstanceOf(User::class)->each(fn (User $user) => app(Rcon::class)->disconnectUser($user));
                             Notification::make()->success()->title(__(':count players disconnected', ['count' => $records->count()]))->send();
                         }),
                 ]),

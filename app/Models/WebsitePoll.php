@@ -4,13 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
  * @property string $question
  * @property string $options One answer per line.
  * @property bool $published
- * @property \Illuminate\Support\Carbon|null $closes_at
+ * @property Carbon|null $closes_at
  */
 class WebsitePoll extends Model
 {

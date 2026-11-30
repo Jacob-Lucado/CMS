@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $streak
  * @property int $best_streak
  * @property int $total_claims
- * @property \Illuminate\Support\Carbon|null $last_claimed_on
+ * @property Carbon|null $last_claimed_on
  */
 class DailyReward extends Model
 {

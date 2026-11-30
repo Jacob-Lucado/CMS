@@ -7,16 +7,22 @@ use App\Exceptions\ForumException;
 use App\Http\Controllers\Controller;
 use App\Rules\WebsiteWordfilterRule;
 use App\Services\Community\GroupForum;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use stdClass;
 
 class GroupsController extends Controller
 {
     public function __construct(private readonly GroupForum $forums)
     {
-        abort_unless(Emulator::driver() === 'plus', 404);
+        $this->middleware(function (Request $request, Closure $next): mixed {
+            abort_unless(Emulator::driver() === 'plus', 404);
+
+            return $next($request);
+        });
     }
 
     public function index(Request $request): View
@@ -54,7 +60,7 @@ class GroupsController extends Controller
             ->where('t.group_id', $group)
             ->orderByDesc('t.pinned')->orderByDesc('t.updated_at')->orderByDesc('t.id')
             ->paginate(20, ['t.*', 'a.username as author_name', 'l.username as last_author', 'last.created_at as last_posted'], 'threads')
-            ->through(function (object $thread) use ($forum, $viewer): object {
+            ->through(function (stdClass $thread) use ($forum, $viewer): stdClass {
                 $thread->visible = $this->forums->visible((int) $thread->state, $forum, $viewer);
 
                 return $thread;
@@ -84,7 +90,7 @@ class GroupsController extends Controller
         $messages = DB::table('group_forum_messages as m')->leftJoin('users as u', 'u.id', '=', 'm.author_id')
             ->where('m.group_id', $group)->where('m.thread_id', $thread)->orderBy('m.message_index')
             ->paginate(20, ['m.*', 'u.username as author_name', 'u.look as author_look'])
-            ->through(function (object $message) use ($forum, $viewer): object {
+            ->through(function (stdClass $message) use ($forum, $viewer): stdClass {
                 $message->visible = $this->forums->visible((int) $message->state, $forum, $viewer);
 
                 return $message;
@@ -106,7 +112,7 @@ class GroupsController extends Controller
         ]);
 
         try {
-            $thread = $this->forums->post($request->user(), $group, null, $data['title'], $data['body']);
+            $thread = $this->forums->post($this->player($request), $group, null, $data['title'], $data['body']);
         } catch (ForumException $exception) {
             return back()->withErrors(['forum' => $exception->getMessage()])->withInput();
         }
@@ -119,7 +125,7 @@ class GroupsController extends Controller
         $data = $request->validate(['body' => ['required', 'string', 'min:' . GroupForum::MESSAGE_MIN, 'max:' . GroupForum::MESSAGE_MAX, new WebsiteWordfilterRule]]);
 
         try {
-            $this->forums->post($request->user(), $group, $thread, null, $data['body']);
+            $this->forums->post($this->player($request), $group, $thread, null, $data['body']);
         } catch (ForumException $exception) {
             return back()->withErrors(['forum' => $exception->getMessage()])->withInput();
         }
@@ -138,10 +144,10 @@ class GroupsController extends Controller
 
         try {
             if (in_array($data['action'], ['hide', 'show'], true)) {
-                $this->forums->moderate($request->user(), $group, $thread, isset($data['message']) ? (int) $data['message'] : null, $data['action'] === 'hide');
+                $this->forums->moderate($this->player($request), $group, $thread, isset($data['message']) ? (int) $data['message'] : null, $data['action'] === 'hide');
             } else {
                 $row = DB::table('group_forum_threads')->where('group_id', $group)->where('id', $thread)->first() ?? abort(404);
-                $this->forums->updateThread($request->user(), $group, $thread,
+                $this->forums->updateThread($this->player($request), $group, $thread,
                     match ($data['action']) {
                         'pin' => true, 'unpin' => false, default => (bool) $row->pinned
                     },

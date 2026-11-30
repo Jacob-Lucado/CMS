@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use stdClass;
 
 final class PlusFurnitureRepository implements FurnitureRepository
 {
@@ -36,7 +37,7 @@ final class PlusFurnitureRepository implements FurnitureRepository
     {
         return DB::table('items')->where('base_item', $baseItemId)->groupBy('user_id')->selectRaw('user_id, COUNT(*) item_count')
             ->orderByDesc('item_count')->limit($limit)->get()
-            ->map(fn (object $row) => new FurnitureHolding((int) $row->user_id, (int) $row->item_count));
+            ->map(fn (stdClass $row) => new FurnitureHolding((int) $row->user_id, (int) $row->item_count));
     }
 
     public function definitions(string $search, int $perPage = 48): LengthAwarePaginator
@@ -49,7 +50,7 @@ final class PlusFurnitureRepository implements FurnitureRepository
             ->orderBy('public_name')
             ->paginate($perPage, ['id', 'item_name', 'public_name', 'type', 'width', 'length', 'allow_trade'])
             ->withQueryString()
-            ->through(fn (object $row) => new FurnitureDefinition(
+            ->through(fn (stdClass $row) => new FurnitureDefinition(
                 (int) $row->id,
                 (string) $row->item_name,
                 (string) $row->public_name,

@@ -54,7 +54,7 @@ class BanAppealResource extends Resource
             ->visible(fn (BanAppeal $record): bool => $record->status === 'pending')
             ->schema([
                 Textarea::make('reply')->label(__('Answer for the player'))->rows(3)->maxLength(1000)
-                    ->helperText($status === 'accepted' ? __('Accepting lifts the ban on the account and on the address the appeal came from.') : null),
+                    ->helperText($status === 'accepted' ? (string) __('Accepting lifts the ban on the account and on the address the appeal came from.') : null),
                 Textarea::make('staff_note')->label(__('Note for the file'))->rows(3),
             ])
             ->action(function (BanAppeal $record, array $data) use ($status): void {

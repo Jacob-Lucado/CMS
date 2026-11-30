@@ -3,6 +3,7 @@
 namespace App\Models\Community\RareValue;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * A past price of a rare, written each time the value changes.
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $credit_value
  * @property string|null $currency_value
  * @property int $currency_type
- * @property \Illuminate\Support\Carbon|null $created_at
+ * @property Carbon|null $created_at
  */
 class WebsiteRareValueHistory extends Model
 {

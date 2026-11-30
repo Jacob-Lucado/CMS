@@ -86,7 +86,7 @@ class CreateDrawnBadge
     {
         $delays = ValidGifBadge::delays($bytes) ?? [];
 
-        if (strlen($bytes) > ValidGifBadge::MAX_ANIMATED_BYTES || count($delays) > ValidGifBadge::MAX_FRAMES || min($delays) < ValidGifBadge::MIN_DELAY) {
+        if (strlen($bytes) > ValidGifBadge::MAX_ANIMATED_BYTES || count($delays) > ValidGifBadge::MAX_FRAMES || $delays === [] || min($delays) < ValidGifBadge::MIN_DELAY) {
             return false;
         }
 

@@ -46,7 +46,7 @@ class TvPlaylistController extends Controller
         TvPlaylistEntry::query()->create([
             'youtube_id' => $videoId,
             'title' => $this->titleOf($videoId),
-            'description' => Str::limit(__('Added by :name', ['name' => $request->user()->username]), 150, ''),
+            'description' => Str::limit(__('Added by :name', ['name' => $this->player($request)->username]), 150, ''),
             'enabled' => true,
         ]);
 
@@ -56,7 +56,7 @@ class TvPlaylistController extends Controller
     public function destroy(Request $request, int $entry): RedirectResponse
     {
         $this->ensureAvailable();
-        abort_unless($request->user()?->isHotelAdmin(), 403);
+        abort_unless($request->user()?->isHotelAdmin() === true, 403);
 
         TvPlaylistEntry::query()->whereKey($entry)->delete();
 

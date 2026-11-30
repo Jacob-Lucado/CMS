@@ -116,22 +116,24 @@ class HotelControl
      */
     private function eachOnline(Closure $send): array
     {
-        $result = ['sent' => 0, 'failed' => 0];
+        $sent = 0;
+        $failed = 0;
+        $reason = null;
 
         $this->players->whereOnline(User::query())
             ->limit(self::MAX_PLAYERS)
             ->get()
-            ->each(function (User $user) use ($send, &$result): void {
+            ->each(function (User $user) use ($send, &$sent, &$failed, &$reason): void {
                 try {
                     $send($user);
-                    $result['sent']++;
+                    $sent++;
                 } catch (RconConnectionException $exception) {
-                    $result['failed']++;
-                    $result['reason'] ??= $exception->getMessage();
+                    $failed++;
+                    $reason ??= $exception->getMessage();
                     Log::warning('Hotel-wide action skipped a player', ['user_id' => $user->id, 'reason' => $exception->getMessage()]);
                 }
             });
 
-        return $result;
+        return $reason === null ? ['sent' => $sent, 'failed' => $failed] : ['sent' => $sent, 'failed' => $failed, 'reason' => $reason];
     }
 }

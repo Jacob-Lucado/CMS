@@ -30,6 +30,7 @@ test('a link is banned by the same key the emulator uses', function (string $lin
 })->with([
     ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'youtube:dQw4w9WgXcQ'],
     ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLabcdefghijk123', 'youtube-list:PLabcdefghijk123'],
+    ['https://www.youtube.com/watch?v[]=dQw4w9WgXcQ&list[]=PLabcdefghijk123', null],
     ['https://www.youtube.com/playlist?list=PLabcdefghijk123', 'youtube-list:PLabcdefghijk123'],
     ['https://youtu.be/dQw4w9WgXcQ', 'youtube:dQw4w9WgXcQ'],
     ['https://soundcloud.com/Jacob-LLLL/sets/related-tracks-beyonce-crazy/?si=1', 'soundcloud:soundcloud.com/jacob-llll/sets/related-tracks-beyonce-crazy'],

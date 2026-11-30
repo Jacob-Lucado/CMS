@@ -5,19 +5,25 @@ namespace App\Http\Controllers\Community;
 use App\Contracts\Rcon;
 use App\Emulator\Emulator;
 use App\Http\Controllers\Controller;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
+use stdClass;
 use Throwable;
 
 class CalendarController extends Controller
 {
     public function __construct()
     {
-        abort_unless(Emulator::driver() === 'plus' && Schema::hasTable('campaign_calendars'), 404);
+        $this->middleware(function (Request $request, Closure $next): mixed {
+            abort_unless(Emulator::driver() === 'plus' && Schema::hasTable('campaign_calendars'), 404);
+
+            return $next($request);
+        });
     }
 
     public function index(Request $request): View
@@ -28,7 +34,7 @@ class CalendarController extends Controller
         if ($campaign !== null) {
             $today = $this->currentDay($campaign);
             $claims = DB::table('user_calendar_claims as c')->leftJoin('campaign_calendar_rewards as r', 'r.id', '=', 'c.reward_id')
-                ->where('c.user_id', $request->user()->id)->where('c.campaign_id', $campaign->id)
+                ->where('c.user_id', $this->player($request)->id)->where('c.campaign_id', $campaign->id)
                 ->get(['c.day', 'r.product_name', 'r.credits', 'r.duckets', 'r.diamonds', 'r.badge', 'r.custom_image'])->keyBy('day');
 
             for ($day = 0; $day < (int) $campaign->days; $day++) {
@@ -63,7 +69,7 @@ class CalendarController extends Controller
         }
 
         try {
-            $response = $rcon->sendCommand('calendar_open', ['parameter_0' => $request->user()->id, 'parameter_1' => $day]);
+            $response = $rcon->sendCommand('calendar_open', ['parameter_0' => $this->player($request)->id, 'parameter_1' => $day]);
         } catch (Throwable $exception) {
             report($exception);
 
@@ -87,7 +93,7 @@ class CalendarController extends Controller
         ])]));
     }
 
-    private function current(): ?object
+    private function current(): ?stdClass
     {
         $now = now('UTC')->format('Y-m-d H:i:s.u');
 
@@ -96,19 +102,19 @@ class CalendarController extends Controller
             ->orderByDesc('starts_at')->orderByDesc('id')->first();
     }
 
-    private function currentDay(object $campaign): int
+    private function currentDay(stdClass $campaign): int
     {
         return (int) floor(Carbon::parse($campaign->starts_at, 'UTC')->diffInSeconds(now('UTC')) / 86400);
     }
 
     /** A reward in words. Product names written for the client, like "credits_50", read as the amounts. */
-    private function describe(object $reward): string
+    private function describe(stdClass $reward): string
     {
         $parts = array_filter([
-            $reward->credits > 0 ? trans_choice(':count credit|:count credits', $reward->credits) : null,
-            $reward->duckets > 0 ? trans_choice(':count ducket|:count duckets', $reward->duckets) : null,
-            $reward->diamonds > 0 ? trans_choice(':count diamond|:count diamonds', $reward->diamonds) : null,
-            ($reward->badge ?? '') !== '' ? __('the :badge badge', ['badge' => $reward->badge]) : null,
+            $reward->credits > 0 ? (string) trans_choice(':count credit|:count credits', $reward->credits) : null,
+            $reward->duckets > 0 ? (string) trans_choice(':count ducket|:count duckets', $reward->duckets) : null,
+            $reward->diamonds > 0 ? (string) trans_choice(':count diamond|:count diamonds', $reward->diamonds) : null,
+            ($reward->badge ?? '') !== '' ? (string) __('the :badge badge', ['badge' => $reward->badge]) : null,
         ]);
 
         if ($parts === [] || ! preg_match('/^[a-z0-9_%.]+$/i', (string) $reward->product_name)) {

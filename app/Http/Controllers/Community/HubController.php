@@ -32,24 +32,24 @@ class HubController extends Controller
         return response()->json([
             'news' => $news ? ['title' => $news->title, 'category' => $news->category, 'body' => Str::limit(strip_tags($news->body), 220), 'published_at' => $news->published_at?->toIso8601String()] : null,
             'rooms' => $this->featuredRooms(),
-            'daily' => $rewards->status($request->user()),
+            'daily' => $rewards->status($this->player($request)),
             'riddle' => $riddles->status($request->user()),
-            'poll' => $this->pollStatus($request->user()),
+            'poll' => $this->pollStatus($this->player($request)),
             'event' => $event ? ['title' => $event->title, 'location' => $event->location, 'starts_at' => $event->starts_at->toIso8601String()] : null,
         ]);
     }
 
     public function claim(Request $request, DailyRewardService $rewards): JsonResponse
     {
-        $result = $rewards->claim($request->user());
+        $result = $rewards->claim($this->player($request));
 
-        return response()->json($result + ['daily' => $rewards->status($request->user())], $result['ok'] ? 200 : 422);
+        return response()->json($result + ['daily' => $rewards->status($this->player($request))], $result['ok'] ? 200 : 422);
     }
 
     public function answer(Request $request, RiddleService $riddles): JsonResponse
     {
         $data = $request->validate(['answer' => ['required', 'string', 'max:100']]);
-        $result = $riddles->answer($request->user(), $data['answer']);
+        $result = $riddles->answer($this->player($request), $data['answer']);
 
         return response()->json($result + ['riddle' => $riddles->status($request->user())], $result['ok'] ? 200 : 422);
     }
@@ -60,16 +60,16 @@ class HubController extends Controller
         $poll = $this->openPoll();
 
         if (! $poll || ! isset($poll->choices()[$data['option']])) {
-            return response()->json(['ok' => false, 'message' => __('There is no poll to vote in right now.'), 'poll' => $this->pollStatus($request->user())], 422);
+            return response()->json(['ok' => false, 'message' => __('There is no poll to vote in right now.'), 'poll' => $this->pollStatus($this->player($request))], 422);
         }
 
         try {
-            WebsitePollVote::query()->create(['poll_id' => $poll->id, 'user_id' => $request->user()->id, 'option_index' => $data['option']]);
+            WebsitePollVote::query()->create(['poll_id' => $poll->id, 'user_id' => $this->player($request)->id, 'option_index' => $data['option']]);
         } catch (QueryException) {
-            return response()->json(['ok' => false, 'message' => __('You already voted in this poll.'), 'poll' => $this->pollStatus($request->user())], 422);
+            return response()->json(['ok' => false, 'message' => __('You already voted in this poll.'), 'poll' => $this->pollStatus($this->player($request))], 422);
         }
 
-        return response()->json(['ok' => true, 'message' => __('Thanks for voting.'), 'poll' => $this->pollStatus($request->user())]);
+        return response()->json(['ok' => true, 'message' => __('Thanks for voting.'), 'poll' => $this->pollStatus($this->player($request))]);
     }
 
     public function values(Request $request): JsonResponse
@@ -96,18 +96,19 @@ class HubController extends Controller
     /** @return list<array<string, mixed>> */
     private function featuredRooms(): array
     {
-        return FeaturedRoom::query()
+        return array_values(FeaturedRoom::query()
             ->with('room.ownerUser:id,username')
             ->whereHas('room', fn ($query) => $query->where('state', 'open'))
             ->orderByDesc('room_of_the_week')->orderBy('position')->orderByDesc('id')
             ->limit(4)->get()
-            ->map(fn (FeaturedRoom $f) => [
-                'id' => $f->room->id,
-                'name' => $f->room->caption,
-                'owner' => $f->room->ownerUser?->username,
-                'users' => (int) $f->room->users_now,
-                'weekly' => $f->room_of_the_week,
-            ])->all();
+            ->filter(fn (FeaturedRoom $featured): bool => $featured->room !== null)
+            ->map(fn (FeaturedRoom $featured): array => [
+                'id' => (int) $featured->room?->id,
+                'name' => (string) $featured->room?->caption,
+                'owner' => $featured->room?->ownerUser?->username,
+                'users' => (int) $featured->room?->users_now,
+                'weekly' => (bool) $featured->room_of_the_week,
+            ])->values()->all());
     }
 
     private function openPoll(): ?WebsitePoll

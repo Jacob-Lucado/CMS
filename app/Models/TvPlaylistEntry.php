@@ -51,13 +51,13 @@ class TvPlaylistEntry extends Model
             return null;
         }
 
-        $host = strtolower(preg_replace('/^(www\.|m\.)/', '', $parts['host']));
+        $host = strtolower((string) preg_replace('/^(www\.|m\.)/', '', $parts['host']));
         $path = $parts['path'] ?? '';
         parse_str($parts['query'] ?? '', $query);
 
         $id = match (true) {
             $host === 'youtu.be' => trim($path, '/'),
-            in_array($host, ['youtube.com', 'music.youtube.com'], true) && $path === '/watch' => (string) ($query['v'] ?? ''),
+            in_array($host, ['youtube.com', 'music.youtube.com'], true) && $path === '/watch' => is_string($query['v'] ?? null) ? $query['v'] : '',
             $host === 'youtube.com' && preg_match('#^/(embed|shorts|live)/([^/]+)#', $path, $m) === 1 => $m[2],
             default => '',
         };

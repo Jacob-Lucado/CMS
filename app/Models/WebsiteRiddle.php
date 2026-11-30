@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $hint
  * @property string $answer Several accepted answers can be separated by a pipe.
  * @property int $reward_credits
- * @property \Illuminate\Support\Carbon $active_on
+ * @property Carbon $active_on
  * @property bool $published
  */
 class WebsiteRiddle extends Model
