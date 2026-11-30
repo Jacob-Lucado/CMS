@@ -111,6 +111,7 @@ class OlympusSettings extends Page
                             Select::make('mentions_enabled')->label(__('Mentions'))->options(['1' => __('On'), '0' => __('Off')])->required(),
                             TextInput::make('mentions_max_targets')->label(__('Most people one message can mention'))->integer()->minValue(1)->maxValue(500)->required(),
                             TextInput::make('mentions_cooldown')->label(__('Wait between mentions (ms)'))->integer()->minValue(0)->maxValue(600000)->required(),
+                            TextInput::make('mentions_store_limit')->label(__('Mentions kept in each player\'s inbox'))->integer()->minValue(1)->maxValue(200)->required(),
                             TextInput::make('mentions_room_cooldown')->label(__('Wait between @room, @friends and @everyone (ms)'))->integer()->minValue(0)->maxValue(600000)->required(),
                         ]),
                         Section::make(__('Soundboard'))->schema([
@@ -137,6 +138,7 @@ class OlympusSettings extends Page
                             TextInput::make('custom_badges_max')->label(__('Badges per player'))->integer()->minValue(0)->maxValue(100)->required(),
                             TextInput::make('custom_badges_price')->label(__('Price of a new badge'))->integer()->minValue(0)->maxValue(1000000)->required(),
                             Select::make('custom_badges_currency')->label(__('Paid in'))->options(self::currencies())->required(),
+                            TextInput::make('custom_badges_max_bytes')->label(__('Largest image (bytes)'))->integer()->minValue(1000)->maxValue(200000)->required(),
                         ]),
                         Section::make(__('Prefixes'))->columns(3)->schema([
                             TextInput::make('prefix_max_length')->label(__('Most characters'))->integer()->minValue(1)->maxValue(30)->required(),
@@ -144,6 +146,9 @@ class OlympusSettings extends Page
                             TextInput::make('prefix_price_credits')->label(__('Price in credits'))->integer()->minValue(0)->maxValue(1000000)->required(),
                             TextInput::make('prefix_price_points')->label(__('Price in another currency'))->integer()->minValue(0)->maxValue(1000000)->required(),
                             Select::make('prefix_price_points_type')->label(__('That currency'))->options([0 => __('Duckets'), 5 => __('Diamonds')])->required(),
+                            TextInput::make('prefix_font_price_credits')->label(__('Font price in credits'))->integer()->minValue(0)->maxValue(1000000)->required(),
+                            TextInput::make('prefix_font_price_points')->label(__('Font price in another currency'))->integer()->minValue(0)->maxValue(1000000)->required(),
+                            Select::make('prefix_font_price_points_type')->label(__('That currency'))->options([0 => __('Duckets'), 5 => __('Diamonds')])->required(),
                             Textarea::make('prefix_blacklist')
                                 ->label(__('Words a prefix cannot contain'))
                                 ->helperText(__('Split them with ;. The word filter applies too.'))
