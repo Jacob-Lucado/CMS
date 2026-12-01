@@ -12,8 +12,10 @@ use App\Rules\BetaCodeRule;
 use App\Rules\CloudflareTurnstileRule;
 use App\Rules\GoogleRecaptchaRule;
 use App\Rules\WebsiteWordfilterRule;
+use App\Services\Auth\GuestAccounts;
 use App\Services\Auth\RegistrationMutex;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -100,6 +102,48 @@ class CreateNewUser implements CreatesNewUsers
         });
     }
 
+    /**
+     * Turns a guest into a member. The player keeps everything it did as a guest and gets what a new account starts
+     * with. The same rules as signing up apply, except the per-IP cap: the account already exists.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    public function claimGuest(User $guest, array $input, ?string $ip): User
+    {
+        $ip = $this->ensureRegistrationIsOpen($ip);
+        $validated = $this->validate($input);
+        $password = Hash::make($validated['password']);
+
+        $user = $this->mutex->run($this->lockIdentifiers($validated, $ip), function () use ($guest, $validated, $password, $ip): User {
+            $guests = app(GuestAccounts::class);
+
+            if (! $guests->isGuest($guest)) {
+                throw ValidationException::withMessages(['registration' => __('This account is already a member.')]);
+            }
+
+            $this->ensureIdentityIsAvailable($validated);
+
+            $guest->forceFill([
+                'username' => $validated['username'],
+                'mail' => $validated['mail'],
+                'password' => $password,
+                'credits' => (int) $guest->credits + (int) (setting('start_credits') ?: 1000),
+                'ip_current' => $ip,
+                'referral_code' => sprintf('%s%s', $guest->id, Str::random(8)),
+            ])->save();
+
+            $guests->forget($guest);
+
+            return $guest;
+        });
+
+        if (setting('enable_discord_webhook') === '1') {
+            SendRegisteredUserWebhook::dispatchAfterResponse($user->username, $user->ip_register, $validated['mail']);
+        }
+
+        return $user;
+    }
+
     private function ensureRegistrationIsOpen(?string $ip): string
     {
         if (setting('disable_registration', '0') === '1') {
@@ -118,6 +162,7 @@ class CreateNewUser implements CreatesNewUsers
 
         $matchingIpCount = User::query()
             ->where(fn (Builder $query) => $query->where('ip_current', $ip)->orWhere('ip_register', $ip))
+            ->whereNotIn('id', DB::table('website_guest_accounts')->select('user_id'))
             ->count();
 
         if ($matchingIpCount >= (int) (setting('max_accounts_per_ip') ?: 99)) {
@@ -215,7 +260,7 @@ class CreateNewUser implements CreatesNewUsers
     private function validate(array $inputs, bool $registration = true): array
     {
         $rules = [
-            'username' => ['required', 'string', User::usernameFormatRule(), 'max:' . Emulator::constraints()->usernameLength, User::uniqueRule('username'), new WebsiteWordfilterRule],
+            'username' => ['required', 'string', User::usernameFormatRule(), 'max:' . Emulator::constraints()->usernameLength, User::uniqueRule('username'), new WebsiteWordfilterRule, 'not_regex:/^guest\d+$/i'],
             'mail' => ['required', 'string', 'email', 'max:' . Emulator::constraints()->emailLength, User::uniqueRule('mail')],
             'password' => $this->passwordRules(),
         ];
@@ -231,6 +276,7 @@ class CreateNewUser implements CreatesNewUsers
         }
 
         $messages = [
+            'username.not_regex' => __('Names like Guest12345 are kept for guest visits. Pick another name.'),
             'g-recaptcha-response.required' => __('The Google recaptcha must be completed'),
             'g-recaptcha-response.string' => __('The google recaptcha was submitted with an invalid type'),
         ];

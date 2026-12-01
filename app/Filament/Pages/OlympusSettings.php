@@ -138,6 +138,15 @@ class OlympusSettings extends Page
                         ]),
                     ]),
                     Tab::make(__('Players'))->schema([
+                        Section::make(__('Guest visits'))
+                            ->description(__('Visitors can enter the hotel with one click and no sign-up. The guest is deleted when the visit ends, unless the visitor makes it a real account first.'))
+                            ->columns(2)
+                            ->schema([
+                                Select::make('guest_enabled')->label(__('Guest visits'))->options(['1' => __('On'), '0' => __('Off')])->required(),
+                                TextInput::make('guest_hours')->label(__('Hours a visit lasts'))->integer()->minValue(1)->maxValue(24)->required(),
+                                TextInput::make('guest_max_active')->label(__('Most guests in the hotel at once'))->integer()->minValue(1)->maxValue(10000)->required(),
+                                TextInput::make('guest_per_ip_daily')->label(__('Visits one IP address can start a day'))->integer()->minValue(1)->maxValue(100)->required(),
+                            ]),
                         Section::make(__('Custom badges'))->columns(3)->schema([
                             TextInput::make('custom_badges_max')->label(__('Badges per player'))->integer()->minValue(0)->maxValue(100)->required(),
                             TextInput::make('custom_badges_price')->label(__('Price of a new badge'))->integer()->minValue(0)->maxValue(1000000)->required(),

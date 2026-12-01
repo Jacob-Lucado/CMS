@@ -18,6 +18,7 @@ use App\Http\Middleware\LocalizationMiddleware;
 use App\Http\Middleware\MaintenanceMiddleware;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectIfAuthenticated;
+use App\Http\Middleware\RestrictGuestAccounts;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetThemeMiddleware;
 use App\Http\Middleware\TrimStrings;
@@ -78,6 +79,7 @@ class Kernel extends HttpKernel
             VerifyCsrfToken::class,
             SubstituteBindings::class,
             LocalizationMiddleware::class,
+            RestrictGuestAccounts::class,
         ],
 
         'api' => [

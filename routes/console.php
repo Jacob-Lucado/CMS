@@ -22,3 +22,4 @@ Artisan::command('inspire', function () {
 Schedule::command('events:remind')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('leaderboard:award')->weeklyOn(1, '0:05')->withoutOverlapping();
 Schedule::command('hotel:sample-online')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('guests:expire')->everyMinute()->withoutOverlapping();

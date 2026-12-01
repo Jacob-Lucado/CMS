@@ -3,6 +3,7 @@
     @php
         $rankName = $user->permission?->name ?? $user->permission?->rank_name;
         $discord = $user->discordAccount;
+        $isGuest = app(\App\Services\Auth\GuestAccounts::class)->isGuest($user);
         $referralsDone = (int) ($user->referrals->referrals_total ?? 0);
         $referralsNeeded = max(1, (int) setting('referrals_needed'));
     @endphp
@@ -58,33 +59,53 @@
                     </div>
                 </section>
 
-                <section class="los-card">
-                    <header class="los-card-head">
-                        <span class="los-head-emoji" aria-hidden="true">🎁</span>
-                        <div>
-                            <h2 class="los-card-title">{{ __('Invite friends') }}</h2>
-                            <p class="los-card-sub">{{ __('Get :amount diamonds for every :needed players who join with your link.', ['amount' => setting('referral_reward_amount'), 'needed' => $referralsNeeded]) }}</p>
+                @if ($isGuest)
+                    <section class="los-card">
+                        <header class="los-card-head">
+                            <span class="los-head-emoji" aria-hidden="true">💾</span>
+                            <div>
+                                <h2 class="los-card-title">{{ __('Save your progress') }}</h2>
+                                <p class="los-card-sub">{{ __('Guest players are deleted when the visit ends. A free account keeps everything.') }}</p>
+                            </div>
+                        </header>
+                        <div class="los-card-body gap-3">
+                            <ul class="los-perks">
+                                <li>{{ __('Keep your look, badges and achievements') }}</li>
+                                <li>{{ __(':credits credits to start with', ['credits' => number_format((int) (setting('start_credits') ?: 1000))]) }}</li>
+                                <li>{{ __('Your own rooms, friends, trades and rewards') }}</li>
+                            </ul>
+                            <a class="los-btn" href="{{ route('guest.claim') }}">{{ __('Save my progress') }}</a>
                         </div>
-                    </header>
-                    <div class="los-card-body gap-3">
-                        <div class="los-copy">
-                            <input id="referral" type="text" readonly value="{{ sprintf('%s/register/%s', config('habbo.site.site_url'), $user->ensureReferralCode()) }}">
-                            <button type="button" class="los-btn gray" onclick="losCopyReferral()">{{ __('Copy') }}</button>
+                    </section>
+                @else
+                    <section class="los-card">
+                        <header class="los-card-head">
+                            <span class="los-head-emoji" aria-hidden="true">🎁</span>
+                            <div>
+                                <h2 class="los-card-title">{{ __('Invite friends') }}</h2>
+                                <p class="los-card-sub">{{ __('Get :amount diamonds for every :needed players who join with your link.', ['amount' => setting('referral_reward_amount'), 'needed' => $referralsNeeded]) }}</p>
+                            </div>
+                        </header>
+                        <div class="los-card-body gap-3">
+                            <div class="los-copy">
+                                <input id="referral" type="text" readonly value="{{ sprintf('%s/register/%s', config('habbo.site.site_url'), $user->ensureReferralCode()) }}">
+                                <button type="button" class="los-btn gray" onclick="losCopyReferral()">{{ __('Copy') }}</button>
+                            </div>
+                            <div class="los-progress" role="progressbar" aria-valuenow="{{ min($referralsDone, $referralsNeeded) }}" aria-valuemax="{{ $referralsNeeded }}">
+                                <span style="width: {{ min(100, round($referralsDone / $referralsNeeded * 100)) }}%"></span>
+                            </div>
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="los-card-sub">{{ __(':done of :needed players joined', ['done' => $referralsDone, 'needed' => $referralsNeeded]) }}</span>
+                                @if ($referralsDone >= $referralsNeeded)
+                                    <form method="POST" action="{{ route('claim.referral-reward') }}">
+                                        @csrf
+                                        <button class="los-btn">{{ __('Claim reward') }}</button>
+                                    </form>
+                                @endif
+                            </div>
                         </div>
-                        <div class="los-progress" role="progressbar" aria-valuenow="{{ min($referralsDone, $referralsNeeded) }}" aria-valuemax="{{ $referralsNeeded }}">
-                            <span style="width: {{ min(100, round($referralsDone / $referralsNeeded * 100)) }}%"></span>
-                        </div>
-                        <div class="flex items-center justify-between gap-3">
-                            <span class="los-card-sub">{{ __(':done of :needed players joined', ['done' => $referralsDone, 'needed' => $referralsNeeded]) }}</span>
-                            @if ($referralsDone >= $referralsNeeded)
-                                <form method="POST" action="{{ route('claim.referral-reward') }}">
-                                    @csrf
-                                    <button class="los-btn">{{ __('Claim reward') }}</button>
-                                </form>
-                            @endif
-                        </div>
-                    </div>
-                </section>
+                    </section>
+                @endif
             </div>
 
             <div class="col-span-12 flex flex-col gap-5 lg:col-span-4">

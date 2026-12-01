@@ -49,6 +49,7 @@
 
     <!-- Validation Errors -->
     <x-messages.flash-messages />
+    <x-guest-banner />
 
     <div id="app" class="bg-gray-100 dark:bg-gray-900">
         {{-- Top header --}}

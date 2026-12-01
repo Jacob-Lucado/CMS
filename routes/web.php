@@ -61,6 +61,7 @@ use App\Http\Controllers\User\AccountSettingsController;
 use App\Http\Controllers\User\BannedController;
 use App\Http\Controllers\User\DiscordAccountController;
 use App\Http\Controllers\User\ForgotPasswordController;
+use App\Http\Controllers\User\GuestAccountController;
 use App\Http\Controllers\User\MeController;
 use App\Http\Controllers\User\PasswordSettingsController;
 use App\Http\Controllers\User\ReferralController;
@@ -111,6 +112,9 @@ Route::middleware(['maintenance', 'check.ban', 'force.staff.2fa'])->group(functi
         Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
 
         Route::get('/register/{user:referral_code}', UserReferralController::class)->name('register.referral');
+
+        // One click into the hotel as a guest. The visit ends on its own a few hours later.
+        Route::post('/guest', [GuestAccountController::class, 'store'])->middleware('throttle:6,1')->name('guest.store');
 
         // Password
         Route::get('forgot-password', ForgotPasswordController::class)->name('forgot.password.get');
@@ -171,6 +175,10 @@ Route::middleware(['maintenance', 'check.ban', 'force.staff.2fa'])->group(functi
             Route::post('/read', 'read')->middleware('throttle:60,1')->name('read');
             Route::delete('/', 'clear')->middleware('throttle:10,1')->name('clear');
         });
+
+        // A guest keeps what it did by turning into a member here.
+        Route::get('/guest/claim', [GuestAccountController::class, 'show'])->name('guest.claim');
+        Route::post('/guest/claim', [GuestAccountController::class, 'claim'])->middleware('throttle:10,1')->name('guest.claim.store');
 
         Route::prefix('user')->group(function () {
             Route::get('/me', MeController::class)->name('me.show');

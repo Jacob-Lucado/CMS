@@ -22,6 +22,7 @@
     <body class="font-sans antialiased select-none">
         <div id="app" class="min-h-screen bg-[#262a35] relative">
             <x-messages.flash-messages />
+            <x-guest-banner />
 
             <x-navigation.navigation-menu />
 

@@ -51,6 +51,10 @@ class OlympusSettings
         'prefix_blacklist' => ['olympus.prefix.blacklist', 'admin;staff;moderator;supermod;super mod;owner;founder;support'],
         'leaderboard_cache' => ['olympus.badge_leaderboard.cache_seconds', '300'],
         'leaderboard_entries' => ['olympus.badge_leaderboard.entries_per_board', '100'],
+        'guest_enabled' => ['olympus.guest.enabled', '1'],
+        'guest_hours' => ['olympus.guest.hours', '2'],
+        'guest_max_active' => ['olympus.guest.max_active', '100'],
+        'guest_per_ip_daily' => ['olympus.guest.per_ip_per_day', '3'],
     ];
 
     /**
@@ -69,6 +73,14 @@ class OlympusSettings
 
     /** Fields whose client value is the opposite of what the form shows. */
     private const INVERTED = ['show_quests'];
+
+    /** One server setting by its field name, or its default when the hotel has not saved it. */
+    public function server(string $field): string
+    {
+        [$key, $default] = self::SERVER[$field];
+
+        return (string) (DB::table('server_settings')->where('key', $key)->value('value') ?? $default);
+    }
 
     /** @return array<string, mixed> */
     public function load(): array

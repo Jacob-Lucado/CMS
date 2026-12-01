@@ -46,6 +46,7 @@
 @if ($losEmbed)
     <body class="los-page-body">
         <x-messages.flash-messages />
+        <x-guest-banner />
 
         <main class="los-content">
             <div class="mx-auto grid max-w-7xl grid-cols-12 gap-x-3 gap-y-8 p-5">
@@ -66,6 +67,8 @@
         @endif
 
         <x-messages.flash-messages />
+
+        <x-guest-banner />
         <x-los.apps />
 
         <div class="los-desk" id="los-desk">

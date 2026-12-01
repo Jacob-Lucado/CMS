@@ -21,6 +21,8 @@
                         <a href="{{ route('register') }}" class="los-btn">{{ __('Create an account') }}</a>
                         <x-los.discord-button />
                     </div>
+
+                    <x-guest-entry />
                 </div>
 
                 <div class="lucado-signin">

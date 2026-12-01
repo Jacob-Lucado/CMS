@@ -13,6 +13,8 @@
                     <a href="{{ route('register') }}" class="los-btn" data-los-open>{{ __('Create an account') }}</a>
                     <x-los.discord-button />
                 </div>
+
+                <x-guest-entry />
             </div>
 
             <img class="los-hero-avatar los-avatar-live" alt=""
