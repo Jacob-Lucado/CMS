@@ -36,6 +36,11 @@ return [
         'secret' => env('TURNSTILE_SECRET_KEY'),
     ],
 
+    // Game Night Arcade, the Steam Value Checker bot's Discord Activity: it opens the hotel for players signed in there.
+    'arcade' => [
+        'url' => env('ARCADE_URL', 'https://steamvaluechecker.com'),
+    ],
+
     'discord' => [
         'client_id' => env('DISCORD_CLIENT_ID'),
         'client_secret' => env('DISCORD_CLIENT_SECRET'),

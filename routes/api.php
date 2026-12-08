@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\ArcadeTicketController;
 use App\Http\Controllers\Api\HotelApiController;
 use App\Http\Controllers\Shop\PaypalWebhookController;
 use App\Http\Controllers\Shop\SquareWebhookController;
@@ -21,4 +22,5 @@ Route::get('/users/search', [HotelApiController::class, 'searchUsers'])->name('a
 Route::get('/online-users', [HotelApiController::class, 'onlineUsers'])->name('api.online-users')->middleware('throttle:50,1');
 Route::get('/online-count', [HotelApiController::class, 'onlineUserCount'])->name('api.online-count')->middleware('throttle:50,1');
 Route::post('/paypal/webhook', PaypalWebhookController::class)->name('paypal.webhook');
+Route::post('/arcade/ticket', ArcadeTicketController::class)->middleware('throttle:120,1')->name('api.arcade-ticket');
 Route::post('/square/webhook', SquareWebhookController::class)->middleware('throttle:120,1')->name('square.webhook');
