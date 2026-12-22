@@ -106,17 +106,20 @@ class ArcadeSignIn
 
         $lastError = null;
         foreach ($names as $name) {
+            $password = Str::password(32);
+
             try {
                 return $this->creator->createByStaff([
                     'username' => $name,
                     'mail' => sprintf('arcade-%s@users.invalid', Str::lower(Str::random(16))),
-                    'password' => Str::password(32),
+                    'password' => $password,
+                    'password_confirmation' => $password, // the sign-up rules ask for it twice
                 ]);
             } catch (ValidationException $e) {
                 $lastError = $e;
             }
         }
 
-        throw $lastError ?? ValidationException::withMessages(['username' => __('No free name was found.')]);
+        throw $lastError;
     }
 }

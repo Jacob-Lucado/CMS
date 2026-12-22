@@ -75,5 +75,5 @@ test('the nitro client offers the install banner and fits the phone screen', fun
         ->assertSee('<link rel="manifest" href="/manifest.webmanifest">', false)
         ->assertSee('data-install-app="game"', false)
         ->assertSee('data-client-viewport', false)
-        ->assertSee('allow="fullscreen; autoplay; clipboard-read; clipboard-write; screen-wake-lock; web-share"', false);
+        ->assertSee('allow="fullscreen; autoplay; clipboard-read; clipboard-write; microphone; screen-wake-lock; web-share"', false);
 })->with(['atom', 'dusk']);
